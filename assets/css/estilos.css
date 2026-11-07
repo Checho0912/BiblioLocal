@@ -1,0 +1,19 @@
+body {
+    font-family: Arial, sans-serif;
+}
+
+.navbar-brand {
+    letter-spacing: 0.3px;
+}
+
+.card {
+    border-radius: 12px;
+}
+
+.table th {
+    white-space: nowrap;
+}
+
+.nav-tabs .nav-link.active {
+    font-weight: 600;
+}
