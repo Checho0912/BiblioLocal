@@ -15,7 +15,7 @@
 <div class="card border-0 shadow-sm">
     <div class="card-body">
         <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
-            <h2 class="h5 mb-0">Ejemplares (datos de ejemplo)</h2>
+            <h2 class="h5 mb-0">Ejemplares</h2>
             <button class="btn btn-primary btn-sm" disabled>Añadir ejemplar</button>
         </div>
         <div class="table-responsive">
@@ -25,31 +25,25 @@
                         <th>Código</th>
                         <th>Libro</th>
                         <th>Estado</th>
-                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>LIB-000001</td>
-                        <td>El Principito</td>
-                        <td><span class="badge text-bg-success">Disponible</span></td>
-                        <td><button class="btn btn-sm btn-outline-primary" disabled>Asignar</button></td>
-                    </tr>
-                    <tr class="table-danger">
-                        <td>LIB-000002</td>
-                        <td>El Principito</td>
-                        <td><span class="badge text-bg-danger">Asignado</span></td>
-                        <td><button class="btn btn-sm btn-outline-secondary" disabled>Desasignar</button></td>
-                    </tr>
-                    <tr>
-                        <td>LIB-000003</td>
-                        <td>1984</td>
-                        <td><span class="badge text-bg-secondary">Deshabilitado</span></td>
-                        <td><button class="btn btn-sm btn-outline-secondary" disabled>Habilitar</button></td>
-                    </tr>
+                    <?php foreach ($ejemplares as $ejemplar): ?>
+                        <tr>
+                            <td><?php echo htmlspecialchars($ejemplar['codigo']); ?></td>
+                            <td><?php echo htmlspecialchars($ejemplar['titulo']); ?></td>
+                            <td>
+                                <?php if ($ejemplar['habilitado']): ?>
+                                    <span class="badge text-bg-success">Disponible</span>
+                                <?php else: ?>
+                                    <span class="badge text-bg-secondary">Deshabilitado</span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
-        <p class="small text-secondary mb-0">Esta tabla es solamente una muestra visual. Los datos reales de ejemplares se conectarán después.</p>
+        <p class="small text-secondary mb-0">Total de ejemplares: <?php echo count($ejemplares); ?></p>
     </div>
 </div>

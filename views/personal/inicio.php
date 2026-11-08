@@ -12,38 +12,36 @@
             <table class="table table-hover align-middle">
                 <thead class="table-light">
                     <tr>
+                        <th>ID</th>
                         <th>Nombre</th>
                         <th>Teléfono</th>
+                        <th>Correo</th>
                         <th>Rol</th>
                         <th>Estado</th>
-                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>Daniel Rojas Solís</td>
-                        <td>0000-9002</td>
-                        <td>Bibliotecario</td>
-                        <td><span class="badge text-bg-success">Activo</span></td>
-                        <td><button class="btn btn-sm btn-outline-secondary" disabled>Editar</button> <button class="btn btn-sm btn-outline-danger" disabled>Suspender</button></td>
-                    </tr>
-                    <tr>
-                        <td>Valeria Castro Mora</td>
-                        <td>0000-9003</td>
-                        <td>Bibliotecario</td>
-                        <td><span class="badge text-bg-success">Activo</span></td>
-                        <td><button class="btn btn-sm btn-outline-secondary" disabled>Editar</button> <button class="btn btn-sm btn-outline-danger" disabled>Suspender</button></td>
-                    </tr>
-                    <tr>
-                        <td>Andrés Quesada León</td>
-                        <td>0000-9004</td>
-                        <td>Bibliotecario</td>
-                        <td><span class="badge text-bg-success">Activo</span></td>
-                        <td><button class="btn btn-sm btn-outline-secondary" disabled>Editar</button> <button class="btn btn-sm btn-outline-danger" disabled>Suspender</button></td>
-                    </tr>
+                    <?php foreach ($personal as $persona): ?>
+                        <tr>
+                            <td><?php echo (int) $persona['id_personal']; ?></td>
+                            <td class="fw-semibold"><?php echo htmlspecialchars($persona['nombre']); ?></td>
+                            <td><?php echo htmlspecialchars($persona['telefono']); ?></td>
+                            <td><?php echo htmlspecialchars($persona['correo']); ?></td>
+                            <td><?php echo ucfirst($persona['rol']); ?></td>
+                            <td>
+                                <?php if ($persona['estado'] === 'activo'): ?>
+                                    <span class="badge text-bg-success">Activo</span>
+                                <?php elseif ($persona['estado'] === 'suspendido'): ?>
+                                    <span class="badge text-bg-warning">Suspendido</span>
+                                <?php else: ?>
+                                    <span class="badge text-bg-danger">Eliminado</span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
-        <p class="small text-secondary mb-0">Esta pantalla utiliza datos de ejemplo. Los permisos reales se aplicarán al crear el inicio de sesión.</p>
+        <p class="text-secondary small mb-0">Total de personal: <?php echo count($personal); ?></p>
     </div>
 </div>

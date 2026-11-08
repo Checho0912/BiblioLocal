@@ -1,5 +1,9 @@
 <?php
 
+session_start();
+$_SESSION['id_personal'] = 1;
+$_SESSION['rol'] = 'administrador';
+
 $modulo = $_GET['modulo'] ?? 'libros';
 $pagina = $_GET['pagina'] ?? 'inicio';
 
@@ -10,6 +14,11 @@ $nombre = 'Laura Méndez Vargas';
 switch ($modulo) {
     case 'libros':
         if ($pagina === 'administracion') {
+            require_once 'config/database.php';
+            require_once 'controllers/EjemplarController.php';
+
+            $controlador = new EjemplarController($conexion);
+            $ejemplares = $controlador->listar();
             $vista = 'views/libros/administracion.php';
         } else {
             require_once 'config/database.php';
@@ -23,7 +32,21 @@ switch ($modulo) {
         break;
 
     case 'usuarios':
+        require_once 'config/database.php';
+        require_once 'controllers/UsuarioController.php';
+
+        $controlador = new UsuarioController($conexion);
+        $usuarios = $controlador->listar();
         $vista = 'views/usuarios/inicio.php';
+        break;
+
+    case 'prestamos':
+        require_once 'config/database.php';
+        require_once 'controllers/PrestamoController.php';
+
+        $controlador = new PrestamoController($conexion);
+        $prestamos = $controlador->listar();
+        $vista = 'views/prestamos/inicio.php';
         break;
 
     case 'perfil':
@@ -32,6 +55,11 @@ switch ($modulo) {
 
     case 'personal':
         if ($rol === 'administrador') {
+            require_once 'config/database.php';
+            require_once 'controllers/PersonalController.php';
+
+            $controlador = new PersonalController($conexion);
+            $personal = $controlador->listar();
             $vista = 'views/personal/inicio.php';
         } else {
             http_response_code(403);
