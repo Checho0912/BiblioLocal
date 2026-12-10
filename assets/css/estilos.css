@@ -1,33 +1,5 @@
-:root {
-    --biblio-primary: #1d3557;
-    --biblio-primary-hover: #152742;
-    --biblio-accent: #2a6f97;
-}
-
 body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    color: #1f2937;
-}
-
-.bg-bibliolocal {
-    background: linear-gradient(135deg, var(--biblio-primary) 0%, var(--biblio-accent) 100%);
-}
-
-.login-page {
-    background: linear-gradient(160deg, #eef4f9 0%, #dbe7f3 100%);
-}
-
-.login-logo {
-    width: 60px;
-    height: 60px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, var(--biblio-primary) 0%, var(--biblio-accent) 100%);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.8rem;
-    box-shadow: 0 8px 20px rgba(29, 53, 87, 0.2);
+    font-family: Arial, sans-serif;
 }
 
 .navbar-brand {
@@ -40,30 +12,8 @@ body {
 
 .table th {
     white-space: nowrap;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: #4b5563;
 }
 
 .nav-tabs .nav-link.active {
     font-weight: 600;
-    color: var(--biblio-primary);
-}
-
-.btn-desplegar i {
-    display: inline-block;
-    transition: transform 0.2s ease;
-}
-
-.btn-desplegar.desplegado i {
-    transform: rotate(180deg);
-}
-
-.fila-ejemplares td {
-    border-top: none;
-}
-
-tr.fila-ejemplares.collapsing {
-    transition: none;
 }

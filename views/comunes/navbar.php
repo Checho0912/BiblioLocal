@@ -1,9 +1,6 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-bibliolocal shadow-sm">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
     <div class="container">
-        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="index.php?modulo=libros">
-            <i class="bi bi-book-half"></i>
-            <span>BiblioLocal</span>
-        </a>
+        <a class="navbar-brand fw-bold" href="index.php?modulo=libros">BiblioLocal</a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                 data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
@@ -14,53 +11,32 @@
         <div class="collapse navbar-collapse" id="menuPrincipal">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link <?php echo $modulo === 'libros' ? 'active fw-semibold' : ''; ?>"
-                       href="index.php?modulo=libros">
-                        <i class="bi bi-bookshelf me-1"></i>Libros
-                    </a>
+                    <a class="nav-link <?php echo $modulo === 'libros' ? 'active' : ''; ?>"
+                       href="index.php?modulo=libros">Libros</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?php echo $modulo === 'usuarios' ? 'active fw-semibold' : ''; ?>"
-                       href="index.php?modulo=usuarios">
-                        <i class="bi bi-people me-1"></i>Usuarios
-                    </a>
+                    <a class="nav-link <?php echo $modulo === 'usuarios' ? 'active' : ''; ?>"
+                       href="index.php?modulo=usuarios">Usuarios</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?php echo $modulo === 'prestamos' ? 'active fw-semibold' : ''; ?>"
-                       href="index.php?modulo=prestamos">
-                        <i class="bi bi-arrow-left-right me-1"></i>Préstamos
-                    </a>
+                    <a class="nav-link <?php echo $modulo === 'prestamos' ? 'active' : ''; ?>"
+                       href="index.php?modulo=prestamos">Préstamos</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?php echo $modulo === 'perfil' ? 'active fw-semibold' : ''; ?>"
-                       href="index.php?modulo=perfil">
-                        <i class="bi bi-person-circle me-1"></i>Mi perfil
-                    </a>
+                    <a class="nav-link <?php echo $modulo === 'perfil' ? 'active' : ''; ?>"
+                       href="index.php?modulo=perfil">Mi perfil</a>
                 </li>
                 <?php if ($rol === 'administrador'): ?>
                     <li class="nav-item">
-                        <a class="nav-link <?php echo $modulo === 'personal' ? 'active fw-semibold' : ''; ?>"
-                           href="index.php?modulo=personal">
-                            <i class="bi bi-shield-lock me-1"></i>Personal
-                        </a>
+                        <a class="nav-link <?php echo $modulo === 'personal' ? 'active' : ''; ?>"
+                           href="index.php?modulo=personal">Personal</a>
                     </li>
                 <?php endif; ?>
             </ul>
-
-            <div class="d-flex flex-wrap align-items-center gap-3">
-                <div class="text-white small text-lg-end">
-                    <div class="fw-semibold lh-sm"><?php echo e($nombre); ?></div>
-                    <span class="badge text-bg-light text-primary-emphasis fw-medium">
-                        <?php echo e(ucfirst($rol)); ?>
-                    </span>
-                </div>
-                <form method="POST" action="index.php?modulo=logout" class="m-0">
-                    <?php echo csrfInput(); ?>
-                    <button type="submit" class="btn btn-outline-light btn-sm">
-                        <i class="bi bi-box-arrow-right me-1"></i>Salir
-                    </button>
-                </form>
-            </div>
+            <span class="navbar-text text-white-50 small me-3">
+                <?php echo htmlspecialchars($nombre); ?> · <?php echo ucfirst($rol); ?>
+            </span>
+            <a href="index.php?modulo=logout" class="btn btn-outline-light btn-sm">Salir</a>
         </div>
     </div>
 </nav>

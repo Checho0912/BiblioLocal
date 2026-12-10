@@ -9,28 +9,15 @@ class EjemplarController {
         $this->modelo = new Ejemplar($conexion);
     }
 
-    public function listar($filtros = []) {
-        pedirSesion();
-        return $this->modelo->listar($filtros);
+    public function listar() {
+        return $this->modelo->listar();
     }
 
     public function listarPorLibro($idLibro) {
-        pedirSesion();
         return $this->modelo->listarPorLibro($idLibro);
     }
 
-    public function listarAgrupadosPorLibro() {
-        pedirSesion();
-        return $this->modelo->listarAgrupadosPorLibro();
-    }
-
-    public function listarDisponibles() {
-        pedirSesion();
-        return $this->modelo->listarDisponibles();
-    }
-
     public function buscar($id) {
-        pedirSesion();
         return $this->modelo->buscar($id);
     }
 

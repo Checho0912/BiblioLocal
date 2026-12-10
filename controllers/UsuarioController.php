@@ -9,14 +9,9 @@ class UsuarioController {
         $this->modelo = new Usuario($conexion);
     }
 
-    public function listar($filtros = []) {
+    public function listar() {
         pedirSesion();
-        return $this->modelo->listar($filtros);
-    }
-
-    public function listarDisponiblesParaPrestamo() {
-        pedirSesion();
-        return $this->modelo->listarDisponiblesParaPrestamo();
+        return $this->modelo->listar();
     }
 
     public function buscar($id) {
