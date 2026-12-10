@@ -15,6 +15,29 @@
 
 <div class="card border-0 shadow-sm">
     <div class="card-body">
+        <form method="GET" action="index.php" class="row g-2 mb-3">
+            <input type="hidden" name="modulo" value="usuarios">
+            <div class="col-md-6">
+                <input class="form-control" type="search" name="busqueda"
+                       value="<?php echo htmlspecialchars($busqueda ?? ''); ?>"
+                       placeholder="Buscar por nombre, teléfono o correo...">
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" name="estado">
+                    <option value="">Todos los usuarios</option>
+                    <option value="vencidos" <?php echo ($estado ?? '') === 'vencidos' ? 'selected' : ''; ?>>Con préstamos vencidos</option>
+                    <option value="activos" <?php echo ($estado ?? '') === 'activos' ? 'selected' : ''; ?>>Activos</option>
+                    <option value="inactivos" <?php echo ($estado ?? '') === 'inactivos' ? 'selected' : ''; ?>>Inactivos</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button class="btn btn-primary w-100" type="submit">Filtrar</button>
+                <?php if (($busqueda ?? '') !== '' || ($estado ?? '') !== ''): ?>
+                    <a href="index.php?modulo=usuarios" class="btn btn-outline-secondary">Limpiar</a>
+                <?php endif; ?>
+            </div>
+        </form>
+
         <div class="table-responsive">
             <table class="table table-hover align-middle">
                 <thead class="table-light">
@@ -23,54 +46,77 @@
                         <th>Nombre</th>
                         <th>Teléfono</th>
                         <th>Correo</th>
+                        <th>Préstamos</th>
                         <th>Estado</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($usuarios as $usuario): ?>
+                    <?php if (empty($usuarios)): ?>
                         <tr>
-                            <td><?php echo (int) $usuario['id_usuario']; ?></td>
-                            <td class="fw-semibold"><?php echo htmlspecialchars($usuario['nombre']); ?></td>
-                            <td><?php echo htmlspecialchars($usuario['telefono']); ?></td>
-                            <td><?php echo htmlspecialchars($usuario['correo'] ?? '—'); ?></td>
-                            <td>
-                                <?php if ($usuario['activo']): ?>
-                                    <span class="badge text-bg-success">Activo</span>
-                                <?php else: ?>
-                                    <span class="badge text-bg-secondary">Inactivo</span>
-                                <?php endif; ?>
-                            </td>
-                            <td>
-                                <button class="btn btn-sm btn-outline-primary btn-editar-usuario"
-                                    data-id="<?php echo $usuario['id_usuario']; ?>"
-                                    data-nombre="<?php echo htmlspecialchars($usuario['nombre']); ?>"
-                                    data-telefono="<?php echo htmlspecialchars($usuario['telefono']); ?>"
-                                    data-correo="<?php echo htmlspecialchars($usuario['correo'] ?? ''); ?>">Editar</button>
-                                <?php if ($usuario['activo']): ?>
-                                    <form method="POST" action="acciones.php" class="d-inline">
-                                        <input type="hidden" name="modulo" value="usuarios">
-                                        <input type="hidden" name="accion" value="desactivar">
-                                        <input type="hidden" name="id" value="<?php echo $usuario['id_usuario']; ?>">
-                                        <button class="btn btn-sm btn-outline-warning">Desactivar</button>
-                                    </form>
-                                <?php else: ?>
-                                    <form method="POST" action="acciones.php" class="d-inline">
-                                        <input type="hidden" name="modulo" value="usuarios">
-                                        <input type="hidden" name="accion" value="activar">
-                                        <input type="hidden" name="id" value="<?php echo $usuario['id_usuario']; ?>">
-                                        <button class="btn btn-sm btn-outline-success">Activar</button>
-                                    </form>
-                                <?php endif; ?>
-                                <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Eliminar este usuario?')">
-                                    <input type="hidden" name="modulo" value="usuarios">
-                                    <input type="hidden" name="accion" value="eliminar">
-                                    <input type="hidden" name="id" value="<?php echo $usuario['id_usuario']; ?>">
-                                    <button class="btn btn-sm btn-outline-danger">Eliminar</button>
-                                </form>
-                            </td>
+                            <td colspan="7" class="text-center text-secondary py-3">No se encontraron usuarios.</td>
                         </tr>
-                    <?php endforeach; ?>
+                    <?php else: ?>
+                        <?php foreach ($usuarios as $usuario): ?>
+                            <?php
+                            $activos = (int) ($usuario['prestamos_activos'] ?? 0);
+                            $vencidos = (int) ($usuario['prestamos_vencidos'] ?? 0);
+                            ?>
+                            <tr class="<?php echo $vencidos > 0 ? 'table-danger' : ''; ?>">
+                                <td><?php echo (int) $usuario['id_usuario']; ?></td>
+                                <td class="fw-semibold">
+                                    <?php echo htmlspecialchars($usuario['nombre']); ?>
+                                    <?php if ($vencidos > 0): ?>
+                                        <span class="badge text-bg-danger ms-1">Atraso</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?php echo htmlspecialchars($usuario['telefono']); ?></td>
+                                <td><?php echo htmlspecialchars($usuario['correo'] ?? '—'); ?></td>
+                                <td>
+                                    <span class="badge <?php echo $activos >= 3 ? 'text-bg-warning' : 'text-bg-light text-dark border'; ?>">
+                                        <?php echo $activos; ?> / 3
+                                    </span>
+                                </td>
+                                <td>
+                                    <?php if ($usuario['activo']): ?>
+                                        <span class="badge text-bg-success">Activo</span>
+                                    <?php else: ?>
+                                        <span class="badge text-bg-secondary">Inactivo</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-nowrap">
+                                    <a href="index.php?modulo=usuarios&pagina=detalle&id=<?php echo (int) $usuario['id_usuario']; ?>"
+                                       class="btn btn-sm btn-outline-secondary">Ficha</a>
+                                    <button class="btn btn-sm btn-outline-primary btn-editar-usuario"
+                                        data-id="<?php echo $usuario['id_usuario']; ?>"
+                                        data-nombre="<?php echo htmlspecialchars($usuario['nombre']); ?>"
+                                        data-telefono="<?php echo htmlspecialchars($usuario['telefono']); ?>"
+                                        data-correo="<?php echo htmlspecialchars($usuario['correo'] ?? ''); ?>">Editar</button>
+                                    <?php if ($usuario['activo']): ?>
+                                        <form method="POST" action="acciones.php" class="d-inline">
+                                            <input type="hidden" name="modulo" value="usuarios">
+                                            <input type="hidden" name="accion" value="desactivar">
+                                            <input type="hidden" name="id" value="<?php echo $usuario['id_usuario']; ?>">
+                                            <button class="btn btn-sm btn-outline-warning">Desactivar</button>
+                                        </form>
+                                    <?php else: ?>
+                                        <form method="POST" action="acciones.php" class="d-inline">
+                                            <input type="hidden" name="modulo" value="usuarios">
+                                            <input type="hidden" name="accion" value="activar">
+                                            <input type="hidden" name="id" value="<?php echo $usuario['id_usuario']; ?>">
+                                            <button class="btn btn-sm btn-outline-success">Activar</button>
+                                        </form>
+                                    <?php endif; ?>
+                                    <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Eliminar este usuario?')">
+                                        <input type="hidden" name="modulo" value="usuarios">
+                                        <input type="hidden" name="accion" value="eliminar">
+                                        <input type="hidden" name="id" value="<?php echo $usuario['id_usuario']; ?>">
+                                        <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>

@@ -84,9 +84,25 @@ switch ($modulo) {
         } else {
             require_once 'config/database.php';
             require_once 'controllers/LibroController.php';
+            require_once 'controllers/EjemplarController.php';
+
+            $busqueda = trim($_GET['busqueda'] ?? '');
+            $genero = trim($_GET['genero'] ?? '');
+            $idioma = trim($_GET['idioma'] ?? '');
+            $disponibilidad = trim($_GET['disponibilidad'] ?? '');
 
             $controlador = new LibroController($conexion);
-            $libros = $controlador->listar();
+            $ejemplarControlador = new EjemplarController($conexion);
+
+            $libros = $controlador->listar($busqueda, $genero, $idioma, $disponibilidad);
+            $generos = $controlador->obtenerGeneros();
+            $idiomas = $controlador->obtenerIdiomas();
+
+            $ejemplaresPorLibro = [];
+            foreach ($libros as $lib) {
+                $ejemplaresPorLibro[$lib['id_libro']] = $ejemplarControlador->listarPorLibro($lib['id_libro']);
+            }
+
             $pagina = 'inicio';
             $vista = 'views/libros/inicio.php';
         }
@@ -97,16 +113,34 @@ switch ($modulo) {
         require_once 'controllers/UsuarioController.php';
 
         $controlador = new UsuarioController($conexion);
-        $usuarios = $controlador->listar();
-        $vista = 'views/usuarios/inicio.php';
+
+        if ($pagina === 'detalle' && !empty($_GET['id'])) {
+            require_once 'controllers/PrestamoController.php';
+            $usuarioDetalle = $controlador->buscar((int) $_GET['id']);
+            if ($usuarioDetalle) {
+                $prestamoControlador = new PrestamoController($conexion);
+                $prestamosUsuario = $prestamoControlador->listarPorUsuario((int) $_GET['id']);
+                $vista = 'views/usuarios/detalle.php';
+            } else {
+                http_response_code(404);
+                $vista = 'views/comunes/no_encontrado.php';
+            }
+        } else {
+            $busqueda = trim($_GET['busqueda'] ?? '');
+            $estado = trim($_GET['estado'] ?? '');
+            $usuarios = $controlador->listar($busqueda, $estado);
+            $vista = 'views/usuarios/inicio.php';
+        }
         break;
 
     case 'prestamos':
         require_once 'config/database.php';
         require_once 'controllers/PrestamoController.php';
 
+        $busqueda = trim($_GET['busqueda'] ?? '');
+        $estado = trim($_GET['estado'] ?? '');
         $controlador = new PrestamoController($conexion);
-        $prestamos = $controlador->listar();
+        $prestamos = $controlador->listar($busqueda, $estado);
         $vista = 'views/prestamos/inicio.php';
         break;
 

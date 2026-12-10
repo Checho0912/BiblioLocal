@@ -9,8 +9,16 @@ class LibroController {
         $this->modelo = new Libro($conexion);
     }
 
-    public function listar() {
-        return $this->modelo->listar();
+    public function listar($busqueda = '', $genero = '', $idioma = '', $disponibilidad = '') {
+        return $this->modelo->listar($busqueda, $genero, $idioma, $disponibilidad);
+    }
+
+    public function obtenerGeneros() {
+        return $this->modelo->obtenerGeneros();
+    }
+
+    public function obtenerIdiomas() {
+        return $this->modelo->obtenerIdiomas();
     }
 
     public function buscar($id) {

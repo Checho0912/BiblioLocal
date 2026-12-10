@@ -125,7 +125,42 @@ try {
                 $ctrl->devolver($_POST['id']);
                 $mensaje = 'Devolución registrada.';
             }
+            if (!empty($_POST['volver_usuario'])) {
+                $idUsr = (int) $_POST['volver_usuario'];
+                header("Location: index.php?modulo=usuarios&pagina=detalle&id=$idUsr&msg=" . urlencode($mensaje));
+                exit;
+            }
             header("Location: index.php?modulo=prestamos&msg=" . urlencode($mensaje));
+            exit;
+
+        case 'perfil':
+            require_once 'controllers/PersonalController.php';
+            $ctrl = new PersonalController($conexion);
+
+            if ($accion === 'cambiar_correo') {
+                $correo = trim($_POST['correo'] ?? '');
+                if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+                    $mensaje = 'El correo electrónico no tiene un formato válido.';
+                } else {
+                    $ctrl->cambiarCorreo($_SESSION['id_personal'], $correo);
+                    $mensaje = 'Correo actualizado correctamente.';
+                }
+            } elseif ($accion === 'cambiar_contrasena') {
+                $actual = $_POST['contrasena_actual'] ?? '';
+                $nueva = $_POST['contrasena_nueva'] ?? '';
+                $confirmar = $_POST['contrasena_confirmar'] ?? '';
+
+                if (strlen($nueva) < 6) {
+                    $mensaje = 'La nueva contraseña debe tener al menos 6 caracteres.';
+                } elseif ($nueva !== $confirmar) {
+                    $mensaje = 'La nueva contraseña y su confirmación no coinciden.';
+                } elseif (!$ctrl->cambiarContrasena($_SESSION['id_personal'], $actual, $nueva)) {
+                    $mensaje = 'La contraseña actual es incorrecta.';
+                } else {
+                    $mensaje = 'Contraseña actualizada correctamente.';
+                }
+            }
+            header("Location: index.php?modulo=perfil&msg=" . urlencode($mensaje));
             exit;
     }
 } catch (Exception $e) {

@@ -15,6 +15,29 @@
 
 <div class="card border-0 shadow-sm">
     <div class="card-body">
+        <form method="GET" action="index.php" class="row g-2 mb-3">
+            <input type="hidden" name="modulo" value="prestamos">
+            <div class="col-md-6">
+                <input class="form-control" type="search" name="busqueda"
+                       value="<?php echo htmlspecialchars($busqueda ?? ''); ?>"
+                       placeholder="Buscar por usuario, libro o código LIB-...">
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" name="estado">
+                    <option value="">Todos los estados</option>
+                    <option value="Pendiente" <?php echo ($estado ?? '') === 'Pendiente' ? 'selected' : ''; ?>>Pendiente</option>
+                    <option value="Vencido" <?php echo ($estado ?? '') === 'Vencido' ? 'selected' : ''; ?>>Vencido</option>
+                    <option value="Devuelto" <?php echo ($estado ?? '') === 'Devuelto' ? 'selected' : ''; ?>>Devuelto</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button class="btn btn-primary w-100" type="submit">Filtrar</button>
+                <?php if (($busqueda ?? '') !== '' || ($estado ?? '') !== ''): ?>
+                    <a href="index.php?modulo=prestamos" class="btn btn-outline-secondary">Limpiar</a>
+                <?php endif; ?>
+            </div>
+        </form>
+
         <div class="table-responsive">
             <table class="table table-hover align-middle">
                 <thead class="table-light">

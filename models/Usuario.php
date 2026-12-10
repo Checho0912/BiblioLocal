@@ -6,10 +6,44 @@ class Usuario {
         $this->conexion = $conexion;
     }
 
-    public function listar() {
-        return $this->conexion->query(
-            "SELECT * FROM usuarios ORDER BY nombre"
-        )->fetchAll(PDO::FETCH_ASSOC);
+    public function listar($busqueda = '', $estado = '') {
+        $sql = "SELECT u.*,
+                (SELECT COUNT(*) FROM prestamos p
+                 WHERE p.id_usuario = u.id_usuario
+                 AND p.fecha_devolucion IS NULL) AS prestamos_activos,
+                (SELECT COUNT(*) FROM prestamos p
+                 WHERE p.id_usuario = u.id_usuario
+                 AND p.fecha_devolucion IS NULL
+                 AND p.fecha_limite < CURDATE()) AS prestamos_vencidos
+                FROM usuarios u
+                WHERE 1=1";
+        $params = [];
+
+        if ($busqueda !== '') {
+            $sql .= " AND (u.nombre LIKE ? OR u.telefono LIKE ? OR COALESCE(u.correo, '') LIKE ?)";
+            $like = '%' . $busqueda . '%';
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+        }
+
+        if ($estado === 'activos') {
+            $sql .= " AND u.activo = 1";
+        } elseif ($estado === 'inactivos') {
+            $sql .= " AND u.activo = 0";
+        } elseif ($estado === 'vencidos') {
+            $sql .= " AND EXISTS (
+                SELECT 1 FROM prestamos p
+                WHERE p.id_usuario = u.id_usuario
+                AND p.fecha_devolucion IS NULL
+                AND p.fecha_limite < CURDATE()
+            )";
+        }
+
+        $sql .= " ORDER BY u.nombre";
+        $consulta = $this->conexion->prepare($sql);
+        $consulta->execute($params);
+        return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function buscar($id) {

@@ -24,8 +24,51 @@
 
 <div class="card border-0 shadow-sm">
     <div class="card-body">
+        <form method="GET" action="index.php" class="row g-2 mb-3">
+            <input type="hidden" name="modulo" value="libros">
+            <input type="hidden" name="pagina" value="inicio">
+            <div class="col-md-4">
+                <input class="form-control" type="search" name="busqueda"
+                       value="<?php echo htmlspecialchars($busqueda ?? ''); ?>"
+                       placeholder="Buscar título, autor o editorial...">
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="genero">
+                    <option value="">Todos los géneros</option>
+                    <?php foreach ($generos as $g): ?>
+                        <option value="<?php echo htmlspecialchars($g); ?>" <?php echo ($genero ?? '') === $g ? 'selected' : ''; ?>>
+                            <?php echo htmlspecialchars($g); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="idioma">
+                    <option value="">Todos los idiomas</option>
+                    <?php foreach ($idiomas as $idi): ?>
+                        <option value="<?php echo htmlspecialchars($idi); ?>" <?php echo ($idioma ?? '') === $idi ? 'selected' : ''; ?>>
+                            <?php echo htmlspecialchars($idi); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="disponibilidad">
+                    <option value="">Disponibilidad</option>
+                    <option value="disponibles" <?php echo ($disponibilidad ?? '') === 'disponibles' ? 'selected' : ''; ?>>Disponibles</option>
+                    <option value="no_disponibles" <?php echo ($disponibilidad ?? '') === 'no_disponibles' ? 'selected' : ''; ?>>Sin disponibles</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button class="btn btn-primary w-100" type="submit">Filtrar</button>
+                <?php if (($busqueda ?? '') !== '' || ($genero ?? '') !== '' || ($idioma ?? '') !== '' || ($disponibilidad ?? '') !== ''): ?>
+                    <a href="index.php?modulo=libros" class="btn btn-outline-secondary">Limpiar</a>
+                <?php endif; ?>
+            </div>
+        </form>
+
         <div class="table-responsive">
-            <table class="table table-striped table-hover align-middle">
+            <table class="table table-hover align-middle">
                 <thead class="table-light">
                     <tr>
                         <th>ID</th>
@@ -34,37 +77,90 @@
                         <th>Editorial</th>
                         <th>Género</th>
                         <th>Idioma</th>
+                        <th>Disponibles</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($libros as $libro): ?>
+                    <?php if (empty($libros)): ?>
                         <tr>
-                            <td><?php echo (int) $libro['id_libro']; ?></td>
-                            <td class="fw-semibold"><?php echo htmlspecialchars($libro['titulo']); ?></td>
-                            <td><?php echo htmlspecialchars($libro['autor']); ?></td>
-                            <td><?php echo htmlspecialchars($libro['editorial']); ?></td>
-                            <td><?php echo htmlspecialchars($libro['genero']); ?></td>
-                            <td><?php echo htmlspecialchars($libro['idioma']); ?></td>
-                            <td>
-                                <button class="btn btn-sm btn-outline-primary btn-editar-libro"
-                                    data-id="<?php echo $libro['id_libro']; ?>"
-                                    data-titulo="<?php echo htmlspecialchars($libro['titulo']); ?>"
-                                    data-autor="<?php echo htmlspecialchars($libro['autor']); ?>"
-                                    data-editorial="<?php echo htmlspecialchars($libro['editorial']); ?>"
-                                    data-genero="<?php echo htmlspecialchars($libro['genero']); ?>"
-                                    data-idioma="<?php echo htmlspecialchars($libro['idioma']); ?>"
-                                    data-anio="<?php echo htmlspecialchars($libro['anio_publicacion'] ?? ''); ?>"
-                                    data-descripcion="<?php echo htmlspecialchars($libro['descripcion'] ?? ''); ?>">Editar</button>
-                                <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Eliminar este libro?')">
-                                    <input type="hidden" name="modulo" value="libros">
-                                    <input type="hidden" name="accion" value="eliminar">
-                                    <input type="hidden" name="id" value="<?php echo $libro['id_libro']; ?>">
-                                    <button class="btn btn-sm btn-outline-danger">Eliminar</button>
-                                </form>
-                            </td>
+                            <td colspan="8" class="text-center text-secondary py-3">No se encontraron libros con los filtros aplicados.</td>
                         </tr>
-                    <?php endforeach; ?>
+                    <?php else: ?>
+                        <?php foreach ($libros as $libro): ?>
+                            <?php
+                            $copias = $ejemplaresPorLibro[$libro['id_libro']] ?? [];
+                            $disponibles = 0;
+                            foreach ($copias as $c) {
+                                if ($c['habilitado'] && !$c['prestado']) {
+                                    $disponibles++;
+                                }
+                            }
+                            $idCollapse = 'copiasLibro' . (int) $libro['id_libro'];
+                            ?>
+                            <tr>
+                                <td><?php echo (int) $libro['id_libro']; ?></td>
+                                <td class="fw-semibold"><?php echo htmlspecialchars($libro['titulo']); ?></td>
+                                <td><?php echo htmlspecialchars($libro['autor']); ?></td>
+                                <td><?php echo htmlspecialchars($libro['editorial']); ?></td>
+                                <td><?php echo htmlspecialchars($libro['genero']); ?></td>
+                                <td><?php echo htmlspecialchars($libro['idioma']); ?></td>
+                                <td>
+                                    <?php if ($disponibles > 0): ?>
+                                        <span class="badge text-bg-success"><?php echo $disponibles; ?> / <?php echo count($copias); ?></span>
+                                    <?php else: ?>
+                                        <span class="badge text-bg-secondary">0 / <?php echo count($copias); ?></span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-nowrap">
+                                    <button class="btn btn-sm btn-outline-secondary" type="button"
+                                        data-bs-toggle="collapse" data-bs-target="#<?php echo $idCollapse; ?>">
+                                        Ejemplares
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary btn-editar-libro"
+                                        data-id="<?php echo $libro['id_libro']; ?>"
+                                        data-titulo="<?php echo htmlspecialchars($libro['titulo']); ?>"
+                                        data-autor="<?php echo htmlspecialchars($libro['autor']); ?>"
+                                        data-editorial="<?php echo htmlspecialchars($libro['editorial']); ?>"
+                                        data-genero="<?php echo htmlspecialchars($libro['genero']); ?>"
+                                        data-idioma="<?php echo htmlspecialchars($libro['idioma']); ?>"
+                                        data-anio="<?php echo htmlspecialchars($libro['anio_publicacion'] ?? ''); ?>"
+                                        data-descripcion="<?php echo htmlspecialchars($libro['descripcion'] ?? ''); ?>">Editar</button>
+                                    <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Eliminar este libro?')">
+                                        <input type="hidden" name="modulo" value="libros">
+                                        <input type="hidden" name="accion" value="eliminar">
+                                        <input type="hidden" name="id" value="<?php echo $libro['id_libro']; ?>">
+                                        <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr class="collapse" id="<?php echo $idCollapse; ?>">
+                                <td colspan="8" class="bg-light">
+                                    <div class="p-2">
+                                        <p class="small mb-2">
+                                            <strong>Año:</strong> <?php echo htmlspecialchars($libro['anio_publicacion'] ?? 'No indicado'); ?>
+                                            · <strong>Descripción:</strong> <?php echo htmlspecialchars($libro['descripcion'] ?? 'Sin descripción.'); ?>
+                                        </p>
+                                        <?php if (empty($copias)): ?>
+                                            <p class="small text-secondary mb-0">Este libro aún no tiene ejemplares registrados.</p>
+                                        <?php else: ?>
+                                            <div class="d-flex flex-wrap gap-2">
+                                                <?php foreach ($copias as $copia): ?>
+                                                    <?php if (!$copia['habilitado']): ?>
+                                                        <span class="badge text-bg-secondary"><?php echo htmlspecialchars($copia['codigo']); ?> · Deshabilitado</span>
+                                                    <?php elseif ($copia['prestado']): ?>
+                                                        <span class="badge text-bg-warning"><?php echo htmlspecialchars($copia['codigo']); ?> · Prestado</span>
+                                                    <?php else: ?>
+                                                        <span class="badge text-bg-success"><?php echo htmlspecialchars($copia['codigo']); ?> · Disponible</span>
+                                                    <?php endif; ?>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
