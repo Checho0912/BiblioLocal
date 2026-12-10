@@ -33,9 +33,10 @@
                     </li>
                 <?php endif; ?>
             </ul>
-            <span class="navbar-text text-white-50 small">
+            <span class="navbar-text text-white-50 small me-3">
                 <?php echo htmlspecialchars($nombre); ?> · <?php echo ucfirst($rol); ?>
             </span>
+            <a href="index.php?modulo=logout" class="btn btn-outline-light btn-sm">Salir</a>
         </div>
     </div>
 </nav>

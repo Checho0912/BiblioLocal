@@ -3,8 +3,15 @@
         <h1 class="h3 mb-1">Usuarios</h1>
         <p class="text-secondary mb-0">Personas registradas para el préstamo de libros.</p>
     </div>
-    <button class="btn btn-primary" disabled>Nuevo usuario</button>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalUsuario">Nuevo usuario</button>
 </div>
+
+<?php if (!empty($_GET['msg'])): ?>
+    <div class="alert alert-info alert-dismissible fade show py-2 small">
+        <?php echo htmlspecialchars($_GET['msg']); ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<?php endif; ?>
 
 <div class="card border-0 shadow-sm">
     <div class="card-body">
@@ -17,6 +24,7 @@
                         <th>Teléfono</th>
                         <th>Correo</th>
                         <th>Estado</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -33,6 +41,34 @@
                                     <span class="badge text-bg-secondary">Inactivo</span>
                                 <?php endif; ?>
                             </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary btn-editar-usuario"
+                                    data-id="<?php echo $usuario['id_usuario']; ?>"
+                                    data-nombre="<?php echo htmlspecialchars($usuario['nombre']); ?>"
+                                    data-telefono="<?php echo htmlspecialchars($usuario['telefono']); ?>"
+                                    data-correo="<?php echo htmlspecialchars($usuario['correo'] ?? ''); ?>">Editar</button>
+                                <?php if ($usuario['activo']): ?>
+                                    <form method="POST" action="acciones.php" class="d-inline">
+                                        <input type="hidden" name="modulo" value="usuarios">
+                                        <input type="hidden" name="accion" value="desactivar">
+                                        <input type="hidden" name="id" value="<?php echo $usuario['id_usuario']; ?>">
+                                        <button class="btn btn-sm btn-outline-warning">Desactivar</button>
+                                    </form>
+                                <?php else: ?>
+                                    <form method="POST" action="acciones.php" class="d-inline">
+                                        <input type="hidden" name="modulo" value="usuarios">
+                                        <input type="hidden" name="accion" value="activar">
+                                        <input type="hidden" name="id" value="<?php echo $usuario['id_usuario']; ?>">
+                                        <button class="btn btn-sm btn-outline-success">Activar</button>
+                                    </form>
+                                <?php endif; ?>
+                                <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Eliminar este usuario?')">
+                                    <input type="hidden" name="modulo" value="usuarios">
+                                    <input type="hidden" name="accion" value="eliminar">
+                                    <input type="hidden" name="id" value="<?php echo $usuario['id_usuario']; ?>">
+                                    <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                </form>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -41,3 +77,56 @@
         <p class="text-secondary small mb-0">Total de usuarios: <?php echo count($usuarios); ?></p>
     </div>
 </div>
+
+<div class="modal fade" id="modalUsuario" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="acciones.php" id="formUsuario">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tituloModalUsuario">Nuevo usuario</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="modulo" value="usuarios">
+                    <input type="hidden" name="accion" value="guardar" id="accionUsuario">
+                    <input type="hidden" name="id" id="idUsuario">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre</label>
+                        <input class="form-control" name="nombre" id="nombreUsuario" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Teléfono</label>
+                        <input class="form-control" name="telefono" id="telefonoUsuario" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Correo electrónico</label>
+                        <input class="form-control" type="email" name="correo" id="correoUsuario">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.btn-editar-usuario').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.getElementById('tituloModalUsuario').textContent = 'Editar usuario';
+        document.getElementById('accionUsuario').value = 'editar';
+        document.getElementById('idUsuario').value = btn.dataset.id;
+        document.getElementById('nombreUsuario').value = btn.dataset.nombre;
+        document.getElementById('telefonoUsuario').value = btn.dataset.telefono;
+        document.getElementById('correoUsuario').value = btn.dataset.correo;
+        new bootstrap.Modal(document.getElementById('modalUsuario')).show();
+    });
+});
+document.getElementById('modalUsuario').addEventListener('hidden.bs.modal', () => {
+    document.getElementById('tituloModalUsuario').textContent = 'Nuevo usuario';
+    document.getElementById('accionUsuario').value = 'guardar';
+    document.getElementById('formUsuario').reset();
+});
+</script>
