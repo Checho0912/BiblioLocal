@@ -9,9 +9,9 @@ class PersonalController {
         $this->modelo = new Personal($conexion);
     }
 
-    public function listar() {
+    public function listar($filtros = []) {
         pedirAdmin();
-        return $this->modelo->listar();
+        return $this->modelo->listar($filtros);
     }
 
     public function buscar($id) {

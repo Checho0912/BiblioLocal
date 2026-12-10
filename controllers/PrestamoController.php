@@ -9,9 +9,14 @@ class PrestamoController {
         $this->modelo = new Prestamo($conexion);
     }
 
-    public function listar() {
+    public function listar($filtros = []) {
         pedirSesion();
-        return $this->modelo->listar();
+        return $this->modelo->listar($filtros);
+    }
+
+    public function obtenerResumen() {
+        pedirSesion();
+        return $this->modelo->obtenerResumen();
     }
 
     public function buscar($id) {

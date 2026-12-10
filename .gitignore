@@ -1,0 +1,18 @@
+# Configuración local de la base de datos (copiar desde config/database.example.php)
+config/database.php
+
+# Archivos temporales y entorno
+*.log
+.env
+.env.*
+!.env.example
+
+# Dependencias
+vendor/
+node_modules/
+
+# Archivos del sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
