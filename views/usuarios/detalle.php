@@ -65,6 +65,7 @@ foreach ($prestamosUsuario as $p) {
                                 <td>
                                     <?php if ($prestamo['estado'] !== 'Devuelto'): ?>
                                         <form method="POST" action="acciones.php" class="d-inline">
+                    <?php echo campoCsrf(); ?>
                                             <input type="hidden" name="modulo" value="prestamos">
                                             <input type="hidden" name="accion" value="devolver">
                                             <input type="hidden" name="id" value="<?php echo (int) $prestamo['id_prestamo']; ?>">

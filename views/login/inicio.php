@@ -10,6 +10,7 @@
                 <?php endif; ?>
 
                 <form method="POST" action="index.php?modulo=login">
+                    <?php echo campoCsrf(); ?>
                     <div class="mb-3">
                         <label class="form-label">Correo electrónico</label>
                         <input class="form-control" type="email" name="correo" required autofocus>

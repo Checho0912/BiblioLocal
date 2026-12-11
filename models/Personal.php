@@ -42,9 +42,10 @@ class Personal {
 
     public function editarDatos($id, $nombre, $telefono) {
         // El correo y la contrasena se cambian desde Mi Perfil.
-        $sql = "UPDATE personal SET nombre = ?, telefono = ? WHERE id_personal = ?";
+        $sql = "UPDATE personal SET nombre = ?, telefono = ? WHERE id_personal = ? AND rol = 'bibliotecario' AND estado <> 'eliminado'";
         $consulta = $this->conexion->prepare($sql);
-        return $consulta->execute([trim($nombre), trim($telefono), $id]);
+        $consulta->execute([trim($nombre), trim($telefono), $id]);
+        return $consulta->rowCount() > 0;
     }
 
     public function suspender($id) {

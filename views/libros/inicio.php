@@ -127,6 +127,7 @@
                                         data-anio="<?php echo htmlspecialchars($libro['anio_publicacion'] ?? ''); ?>"
                                         data-descripcion="<?php echo htmlspecialchars($libro['descripcion'] ?? ''); ?>">Editar</button>
                                     <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Eliminar este libro?')">
+                    <?php echo campoCsrf(); ?>
                                         <input type="hidden" name="modulo" value="libros">
                                         <input type="hidden" name="accion" value="eliminar">
                                         <input type="hidden" name="id" value="<?php echo $libro['id_libro']; ?>">
@@ -152,6 +153,7 @@
                                                         <div class="d-inline-flex align-items-center border rounded bg-warning-subtle px-2 py-1 gap-2">
                                                             <span class="badge text-bg-warning"><?php echo htmlspecialchars($copia['codigo']); ?> · Prestado</span>
                                                             <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Registrar devolución?')">
+                    <?php echo campoCsrf(); ?>
                                                                 <input type="hidden" name="modulo" value="prestamos">
                                                                 <input type="hidden" name="accion" value="devolver">
                                                                 <input type="hidden" name="id" value="<?php echo (int) $copia['id_prestamo']; ?>">
@@ -169,6 +171,7 @@
                                                                 Prestar
                                                             </button>
                                                             <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Deshabilitar este ejemplar?')">
+                    <?php echo campoCsrf(); ?>
                                                                 <input type="hidden" name="modulo" value="ejemplares">
                                                                 <input type="hidden" name="accion" value="deshabilitar">
                                                                 <input type="hidden" name="id" value="<?php echo (int) $copia['id_ejemplar']; ?>">
@@ -196,6 +199,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="acciones.php" id="formLibro">
+                    <?php echo campoCsrf(); ?>
                 <div class="modal-header">
                     <h5 class="modal-title" id="tituloModalLibro">Añadir libro</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -252,6 +256,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="acciones.php">
+                    <?php echo campoCsrf(); ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Asignar ejemplar</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>

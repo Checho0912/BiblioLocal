@@ -32,7 +32,10 @@
             <span class="navbar-text text-white-50 small me-3">
                 <?php echo htmlspecialchars($nombre); ?> · <?php echo ucfirst($rol); ?>
             </span>
-            <a href="index.php?modulo=logout" class="btn btn-outline-light btn-sm">Salir</a>
+            <form method="POST" action="index.php?modulo=logout" class="d-inline">
+                    <?php echo campoCsrf(); ?>
+                <button class="btn btn-outline-light btn-sm">Salir</button>
+            </form>
         </div>
     </div>
 </nav>

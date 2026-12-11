@@ -75,6 +75,7 @@
                             <td>
                                 <?php if ($prestamo['estado'] !== 'Devuelto'): ?>
                                     <form method="POST" action="acciones.php" class="d-inline">
+                    <?php echo campoCsrf(); ?>
                                         <input type="hidden" name="modulo" value="prestamos">
                                         <input type="hidden" name="accion" value="devolver">
                                         <input type="hidden" name="id" value="<?php echo $prestamo['id_prestamo']; ?>">
@@ -95,6 +96,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="acciones.php">
+                    <?php echo campoCsrf(); ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Nuevo préstamo</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
