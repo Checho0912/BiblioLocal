@@ -6,22 +6,31 @@ class Ejemplar {
         $this->conexion = $conexion;
     }
 
-    public function listar() {
+   public function listar() {
         $sql = "SELECT e.*, l.titulo,
-                CONCAT('LIB-', LPAD(e.id_ejemplar, 6, '0')) AS codigo
+                CONCAT('LIB-', LPAD(e.id_ejemplar, 6, '0')) AS codigo,
+                (SELECT p.id_prestamo FROM prestamos p
+                    WHERE p.id_ejemplar = e.id_ejemplar AND p.fecha_devolucion IS NULL
+                    ORDER BY p.id_prestamo DESC LIMIT 1) AS id_prestamo,
+                EXISTS (
+                    SELECT 1 FROM prestamos p
+                    WHERE p.id_ejemplar = e.id_ejemplar AND p.fecha_devolucion IS NULL
+                ) AS prestado
                 FROM ejemplares e
                 JOIN libros l ON l.id_libro = e.id_libro
                 ORDER BY l.titulo, e.id_ejemplar";
         return $this->conexion->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     }
-
+    
     public function listarPorLibro($idLibro) {
         $sql = "SELECT e.*,
                 CONCAT('LIB-', LPAD(e.id_ejemplar, 6, '0')) AS codigo,
+                (SELECT p.id_prestamo FROM prestamos p
+                    WHERE p.id_ejemplar = e.id_ejemplar AND p.fecha_devolucion IS NULL
+                    ORDER BY p.id_prestamo DESC LIMIT 1) AS id_prestamo,
                 EXISTS (
                     SELECT 1 FROM prestamos p
-                    WHERE p.id_ejemplar = e.id_ejemplar
-                    AND p.fecha_devolucion IS NULL
+                    WHERE p.id_ejemplar = e.id_ejemplar AND p.fecha_devolucion IS NULL
                 ) AS prestado
                 FROM ejemplares e WHERE e.id_libro = ?
                 ORDER BY e.id_ejemplar";

@@ -9,9 +9,9 @@ class PrestamoController {
         $this->modelo = new Prestamo($conexion);
     }
 
-    public function listar() {
+    public function listar($busqueda = '', $estado = '') {
         pedirSesion();
-        return $this->modelo->listar();
+        return $this->modelo->listar($busqueda, $estado);
     }
 
     public function buscar($id) {

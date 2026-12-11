@@ -6,7 +6,7 @@ class Prestamo {
         $this->conexion = $conexion;
     }
 
-    public function listar() {
+    public function listar($busqueda = '', $estado = '') {
         $sql = "SELECT p.*, u.nombre AS usuario, l.titulo,
                 CONCAT('LIB-', LPAD(e.id_ejemplar, 6, '0')) AS codigo,
                 CASE
@@ -18,8 +18,29 @@ class Prestamo {
                 JOIN usuarios u ON u.id_usuario = p.id_usuario
                 JOIN ejemplares e ON e.id_ejemplar = p.id_ejemplar
                 JOIN libros l ON l.id_libro = e.id_libro
-                ORDER BY p.fecha_asignacion DESC, p.id_prestamo DESC";
-        return $this->conexion->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+                WHERE 1=1";
+        $params = [];
+
+        if ($busqueda !== '') {
+            $sql .= " AND (u.nombre LIKE ? OR l.titulo LIKE ? OR CONCAT('LIB-', LPAD(e.id_ejemplar, 6, '0')) LIKE ?)";
+            $like = '%' . $busqueda . '%';
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+        }
+
+        if ($estado === 'Pendiente') {
+            $sql .= " AND p.fecha_devolucion IS NULL AND p.fecha_limite >= CURDATE()";
+        } elseif ($estado === 'Vencido') {
+            $sql .= " AND p.fecha_devolucion IS NULL AND p.fecha_limite < CURDATE()";
+        } elseif ($estado === 'Devuelto') {
+            $sql .= " AND p.fecha_devolucion IS NOT NULL";
+        }
+
+        $sql .= " ORDER BY p.fecha_asignacion DESC, p.id_prestamo DESC";
+        $consulta = $this->conexion->prepare($sql);
+        $consulta->execute($params);
+        return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function buscar($id) {
@@ -32,7 +53,12 @@ class Prestamo {
 
     public function listarPorUsuario($idUsuario) {
         $sql = "SELECT p.*, l.titulo,
-                CONCAT('LIB-', LPAD(e.id_ejemplar, 6, '0')) AS codigo
+                CONCAT('LIB-', LPAD(e.id_ejemplar, 6, '0')) AS codigo,
+                CASE
+                    WHEN p.fecha_devolucion IS NOT NULL THEN 'Devuelto'
+                    WHEN p.fecha_limite < CURDATE() THEN 'Vencido'
+                    ELSE 'Pendiente'
+                END AS estado
                 FROM prestamos p
                 JOIN ejemplares e ON e.id_ejemplar = p.id_ejemplar
                 JOIN libros l ON l.id_libro = e.id_libro

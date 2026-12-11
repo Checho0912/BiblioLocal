@@ -1,0 +1,15 @@
+# La configuración incluida corresponde al entorno local de XAMPP.
+
+# Archivos temporales
+*.log
+.env
+.env.*
+!.env.example
+
+# Dependencias
+vendor/
+node_modules/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
