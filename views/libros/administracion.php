@@ -37,38 +37,45 @@
                 </thead>
                 <tbody>
                     <?php foreach ($ejemplares as $ejemplar): ?>
-                        <tr>
+                        <?php $estaPrestado = !empty($ejemplar['prestado']); ?>
+                        <tr class="<?php echo $estaPrestado ? 'table-warning' : ''; ?>">
                             <td><?php echo htmlspecialchars($ejemplar['codigo']); ?></td>
                             <td><?php echo htmlspecialchars($ejemplar['titulo']); ?></td>
                             <td>
-                                <?php if ($ejemplar['habilitado']): ?>
-                                    <span class="badge text-bg-success">Disponible</span>
-                                <?php else: ?>
+                                <?php if (!$ejemplar['habilitado']): ?>
                                     <span class="badge text-bg-secondary">Deshabilitado</span>
+                                <?php elseif ($estaPrestado): ?>
+                                    <span class="badge text-bg-warning">Prestado</span>
+                                <?php else: ?>
+                                    <span class="badge text-bg-success">Disponible</span>
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <?php if ($ejemplar['habilitado']): ?>
-                                    <form method="POST" action="acciones.php" class="d-inline">
-                                        <input type="hidden" name="modulo" value="ejemplares">
-                                        <input type="hidden" name="accion" value="deshabilitar">
-                                        <input type="hidden" name="id" value="<?php echo $ejemplar['id_ejemplar']; ?>">
-                                        <button class="btn btn-sm btn-outline-warning">Deshabilitar</button>
-                                    </form>
+                                <?php if ($estaPrestado): ?>
+                                    <span class="text-secondary small">En préstamo activo</span>
                                 <?php else: ?>
-                                    <form method="POST" action="acciones.php" class="d-inline">
+                                    <?php if ($ejemplar['habilitado']): ?>
+                                        <form method="POST" action="acciones.php" class="d-inline">
+                                            <input type="hidden" name="modulo" value="ejemplares">
+                                            <input type="hidden" name="accion" value="deshabilitar">
+                                            <input type="hidden" name="id" value="<?php echo $ejemplar['id_ejemplar']; ?>">
+                                            <button class="btn btn-sm btn-outline-warning">Deshabilitar</button>
+                                        </form>
+                                    <?php else: ?>
+                                        <form method="POST" action="acciones.php" class="d-inline">
+                                            <input type="hidden" name="modulo" value="ejemplares">
+                                            <input type="hidden" name="accion" value="habilitar">
+                                            <input type="hidden" name="id" value="<?php echo $ejemplar['id_ejemplar']; ?>">
+                                            <button class="btn btn-sm btn-outline-success">Habilitar</button>
+                                        </form>
+                                    <?php endif; ?>
+                                    <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Eliminar este ejemplar?')">
                                         <input type="hidden" name="modulo" value="ejemplares">
-                                        <input type="hidden" name="accion" value="habilitar">
+                                        <input type="hidden" name="accion" value="eliminar">
                                         <input type="hidden" name="id" value="<?php echo $ejemplar['id_ejemplar']; ?>">
-                                        <button class="btn btn-sm btn-outline-success">Habilitar</button>
+                                        <button class="btn btn-sm btn-outline-danger">Eliminar</button>
                                     </form>
                                 <?php endif; ?>
-                                <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Eliminar este ejemplar?')">
-                                    <input type="hidden" name="modulo" value="ejemplares">
-                                    <input type="hidden" name="accion" value="eliminar">
-                                    <input type="hidden" name="id" value="<?php echo $ejemplar['id_ejemplar']; ?>">
-                                    <button class="btn btn-sm btn-outline-danger">Eliminar</button>
-                                </form>
                             </td>
                         </tr>
                     <?php endforeach; ?>

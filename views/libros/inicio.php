@@ -147,11 +147,19 @@
                                             <div class="d-flex flex-wrap gap-2">
                                                 <?php foreach ($copias as $copia): ?>
                                                     <?php if (!$copia['habilitado']): ?>
-                                                        <span class="badge text-bg-secondary"><?php echo htmlspecialchars($copia['codigo']); ?> · Deshabilitado</span>
+                                                        <span class="badge text-bg-secondary py-2"><?php echo htmlspecialchars($copia['codigo']); ?> · Deshabilitado</span>
                                                     <?php elseif ($copia['prestado']): ?>
-                                                        <span class="badge text-bg-warning"><?php echo htmlspecialchars($copia['codigo']); ?> · Prestado</span>
+                                                        <span class="badge text-bg-warning py-2"><?php echo htmlspecialchars($copia['codigo']); ?> · Prestado</span>
                                                     <?php else: ?>
-                                                        <span class="badge text-bg-success"><?php echo htmlspecialchars($copia['codigo']); ?> · Disponible</span>
+                                                        <div class="d-inline-flex align-items-center border rounded bg-white px-2 py-1 gap-2">
+                                                            <span class="badge text-bg-success"><?php echo htmlspecialchars($copia['codigo']); ?> · Disponible</span>
+                                                            <button type="button"
+                                                                    class="btn btn-sm btn-outline-primary py-0 px-2 btn-prestar-rapido"
+                                                                    data-id-ejemplar="<?php echo (int) $copia['id_ejemplar']; ?>"
+                                                                    data-etiqueta="<?php echo htmlspecialchars($copia['codigo'] . ' — ' . $libro['titulo']); ?>">
+                                                                Prestar
+                                                            </button>
+                                                        </div>
                                                     <?php endif; ?>
                                                 <?php endforeach; ?>
                                             </div>
@@ -220,6 +228,43 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalPrestamoRapido" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="acciones.php">
+                <div class="modal-header">
+                    <h5 class="modal-title">Asignar ejemplar</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="modulo" value="prestamos">
+                    <input type="hidden" name="accion" value="asignar">
+                    <input type="hidden" name="id_ejemplar" id="idEjemplarRapido">
+                    <div class="mb-3">
+                        <label class="form-label">Ejemplar seleccionado</label>
+                        <input class="form-control" id="etiquetaEjemplarRapido" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Usuario activo</label>
+                        <select class="form-select" name="id_usuario" required>
+                            <option value="">Seleccionar usuario</option>
+                            <?php
+                            $usuariosActivos = $conexion->query("SELECT id_usuario, nombre FROM usuarios WHERE activo = 1 ORDER BY nombre")->fetchAll(PDO::FETCH_ASSOC);
+                            foreach ($usuariosActivos as $ua): ?>
+                                <option value="<?php echo (int) $ua['id_usuario']; ?>"><?php echo htmlspecialchars($ua['nombre']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Confirmar préstamo (14 días)</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
 document.querySelectorAll('.btn-editar-libro').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -240,5 +285,12 @@ document.getElementById('modalLibro').addEventListener('hidden.bs.modal', () => 
     document.getElementById('tituloModalLibro').textContent = 'Añadir libro';
     document.getElementById('accionLibro').value = 'guardar';
     document.getElementById('formLibro').reset();
+});
+document.querySelectorAll('.btn-prestar-rapido').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.getElementById('idEjemplarRapido').value = btn.dataset.idEjemplar;
+        document.getElementById('etiquetaEjemplarRapido').value = btn.dataset.etiqueta;
+        new bootstrap.Modal(document.getElementById('modalPrestamoRapido')).show();
+    });
 });
 </script>
