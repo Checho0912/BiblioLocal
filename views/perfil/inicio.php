@@ -10,6 +10,12 @@
     </div>
 <?php endif; ?>
 
+<?php if (!empty($perfil['cambiar_contrasena'])): ?>
+    <div class="alert alert-warning py-2 small">
+        <strong>Atención:</strong> Tu cuenta tiene una contraseña temporal asignada por el administrador. Te recomendamos actualizarla ahora.
+    </div>
+<?php endif; ?>
+
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
         <h2 class="h5 mb-3">Datos generales</h2>

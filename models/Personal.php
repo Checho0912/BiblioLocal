@@ -13,7 +13,7 @@ class Personal {
     }
 
     public function buscar($id) {
-        $sql = "SELECT id_personal, nombre, telefono, correo, rol, estado
+        $sql = "SELECT id_personal, nombre, telefono, correo, rol, estado, cambiar_contrasena
                 FROM personal WHERE id_personal = ?";
         $consulta = $this->conexion->prepare($sql);
         $consulta->execute([$id]);
@@ -21,6 +21,13 @@ class Personal {
     }
 
     public function guardar($datos) {
+        $correo = trim($datos['correo']);
+        $check = $this->conexion->prepare("SELECT COUNT(*) FROM personal WHERE correo = ?");
+        $check->execute([$correo]);
+        if ($check->fetchColumn() > 0) {
+            throw new Exception('Ya existe una cuenta registrada con ese correo electrónico.');
+        }
+
         // El administrador solo crea cuentas de bibliotecarios.
         $sql = "INSERT INTO personal
                 (nombre, telefono, correo, contrasena_hash, rol, cambiar_contrasena)
@@ -28,7 +35,7 @@ class Personal {
         $consulta = $this->conexion->prepare($sql);
         $consulta->execute([
             trim($datos['nombre']), trim($datos['telefono']),
-            trim($datos['correo']), password_hash($datos['contrasena'], PASSWORD_DEFAULT)
+            $correo, password_hash($datos['contrasena'], PASSWORD_DEFAULT)
         ]);
         return $this->conexion->lastInsertId();
     }
@@ -66,9 +73,16 @@ class Personal {
     }
 
     public function cambiarCorreo($id, $correo) {
+        $correo = trim($correo);
+        $check = $this->conexion->prepare("SELECT COUNT(*) FROM personal WHERE correo = ? AND id_personal <> ?");
+        $check->execute([$correo, $id]);
+        if ($check->fetchColumn() > 0) {
+            throw new Exception('Ese correo electrónico ya está en uso por otra cuenta.');
+        }
+
         $sql = "UPDATE personal SET correo = ? WHERE id_personal = ?";
         $consulta = $this->conexion->prepare($sql);
-        return $consulta->execute([trim($correo), $id]);
+        return $consulta->execute([$correo, $id]);
     }
 
     public function cambiarContrasena($id, $actual, $nueva) {
