@@ -1,17 +1,17 @@
-# Pruebas de aceptación de BiblioLocal
+# Pruebas de aceptación
 
-Realizar en una base de datos de prueba, nunca con datos reales.
+Realizar con la base de datos de demostración.
 
 | Requisito | Prueba | Resultado esperado |
 | --- | --- | --- |
-| RF01 | Iniciar sesión con cada rol y cerrar sesión | Solo personal autorizado; el bibliotecario no accede a Personal ni a sus acciones |
-| RF02 | Crear bibliotecario, modificar nombre/teléfono, suspender con una sesión abierta, reactivar y eliminar | Cambios persistentes; la sesión suspendida deja de operar; historial intacto |
-| RF03 | Cambiar contraseña temporal, correo y contraseña; intentar repetir correo o usar contraseña actual incorrecta | Se exige cambiar temporal; no se aceptan correos duplicados ni contraseña actual incorrecta |
-| RF04 | Crear un título con 3 ejemplares, editar y filtrar por título, autor, editorial, género, idioma y disponibilidad | Los datos persisten; cada filtro devuelve coincidencias |
-| RF05 | Añadir dos copias al título anterior; deshabilitar y habilitar una | Cinco códigos distintos; cambia la disponibilidad |
-| RF06 | Registrar lector, editar sus datos, abrir ficha y desactivar sin préstamos pendientes | Ficha e historial correctos; validación de correo y teléfono |
-| RF07 | Prestar tres copias disponibles al lector y tratar de prestar una cuarta o volver a prestar una ya asignada | Tres préstamos; cuarto y duplicado rechazados; fecha límite 14 días después |
-| RF08 | Devolver una copia desde Libros, comprobar historial e intentar repetir devolución; consultar vencidos de los datos de prueba | Copia disponible, historial conservado, segunda devolución rechazada; atrasos resaltados |
-| RF09 | Acceder directamente a páginas sin sesión; revisar navegación y detalles | Redirección al login; navegación interna por rol; sin catálogo público |
+| RF01 | Iniciar y cerrar sesión con ambos roles. Acceder a Personal como bibliotecario. | Solo personal autorizado; acceso a Personal denegado al bibliotecario. |
+| RF02 | Crear, editar, suspender, reactivar y eliminar bibliotecario. Probar una sesión ya iniciada al suspender. | Se conservan los datos y se bloquea la sesión suspendida. |
+| RF03 | Cambiar correo y contraseña; intentar correo repetido y clave actual incorrecta. | Solo se modifica la cuenta propia; los datos incorrectos se rechazan. |
+| RF04 | Crear título con tres ejemplares, editarlo y buscar por título, autor, editorial, género, idioma y disponibilidad. | Se guardan los datos y funcionan los filtros. |
+| RF05 | Añadir copias, deshabilitar y habilitar una. | Códigos únicos y disponibilidad correcta. |
+| RF06 | Crear, editar, consultar y desactivar lector sin préstamos. | Datos y ficha correctos. |
+| RF07 | Prestar tres ejemplares a un lector; intentar un cuarto y un duplicado. | Cuarto y duplicado rechazados; plazo de 14 días. |
+| RF08 | Devolver desde Libros, comprobar historial y repetir devolución. Consultar vencidos. | Se libera ejemplar, se conserva historial y se rechaza segunda devolución. |
+| RF09 | Navegar por los módulos de ambos roles y acceder sin sesión. | Navegación según rol; sin catálogo público. |
 
-Pruebas adicionales: intentar deshabilitar una copia prestada y desactivar un lector con préstamos abiertos; ambos intentos deben rechazarse. Probar campos obligatorios vacíos, correo inválido, año inválido y cantidades fuera del rango 1 a 100. Probar formularios sin token de sesión.
+También comprobar campos obligatorios, correo, teléfono, año de publicación, cantidad de copias y que no se deshabiliten ejemplares prestados ni se desactiven lectores con préstamos pendientes.

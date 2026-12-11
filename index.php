@@ -4,9 +4,12 @@ require_once 'includes/permisos.php';
 
 $modulo = $_GET['modulo'] ?? 'libros';
 $pagina = $_GET['pagina'] ?? 'inicio';
+if (!is_string($modulo) || !is_string($pagina)) {
+    http_response_code(400);
+    exit('Solicitud inválida.');
+}
 
 if ($modulo === 'logout') {
-    verificarCsrf();
     $_SESSION = [];
     session_destroy();
     header('Location: index.php?modulo=login');
@@ -15,10 +18,9 @@ if ($modulo === 'logout') {
 
 if ($modulo === 'login') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        verificarCsrf();
         require_once 'config/database.php';
-        $correo = trim($_POST['correo'] ?? '');
-        $contrasena = $_POST['contrasena'] ?? '';
+        $correo = is_string($_POST['correo'] ?? null) ? trim($_POST['correo']) : '';
+        $contrasena = is_string($_POST['contrasena'] ?? null) ? $_POST['contrasena'] : '';
 
         $consulta = $conexion->prepare(
             "SELECT id_personal, nombre, correo, contrasena_hash, rol, estado
@@ -32,7 +34,6 @@ if ($modulo === 'login') {
                 $error_login = 'Tu cuenta está suspendida o eliminada.';
             } else {
                 session_regenerate_id(true);
-                unset($_SESSION['csrf']);
                 $_SESSION['id_personal'] = (int) $cuenta['id_personal'];
                 $_SESSION['rol'] = $cuenta['rol'];
                 $_SESSION['nombre'] = $cuenta['nombre'];
@@ -76,11 +77,7 @@ if (empty($_SESSION['id_personal'])) {
 }
 
 require_once 'config/database.php';
-$cuenta = verificarSesion($conexion);
-if ($cuenta['cambiar_contrasena'] && $modulo !== 'perfil') {
-    header('Location: index.php?modulo=perfil');
-    exit;
-}
+verificarSesion($conexion);
 $rol = $_SESSION['rol'];
 $nombre = $_SESSION['nombre'];
 

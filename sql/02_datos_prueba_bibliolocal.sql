@@ -3,12 +3,12 @@ SET NAMES utf8mb4;
 START TRANSACTION;
 
 INSERT INTO personal (id_personal, nombre, telefono, correo, contrasena_hash, rol, estado, cambiar_contrasena) VALUES
-  (1, 'Laura Méndez Vargas', '0000-9001', 'admin@bibliolocal.test', '$2y$12$QGAr6Iqfa.C6MyV1Xtr3wuJ6AoBIf650jYqveZrPCFo.ymkZTtI1C', 'administrador', 'activo', 0),
-  (2, 'Daniel Rojas Solís', '0000-9002', 'bibliotecario1@bibliolocal.test', '$2y$12$kr31nm.B18PhW2ImLoM04OEnWd/DSi4Cy7vFIoz.sYOxgfBIf7vhy', 'bibliotecario', 'activo', 0),
-  (3, 'Valeria Castro Mora', '0000-9003', 'bibliotecario2@bibliolocal.test', '$2y$12$vQS3U3UEVwOCQd4zew4/a.kDtMhxdGQm4i6OTrkCAeon3CD39tBom', 'bibliotecario', 'activo', 0),
-  (4, 'Andrés Quesada León', '0000-9004', 'bibliotecario3@bibliolocal.test', '$2y$12$CdKptIoDrJhO9B5mUPgXausd3UV6utOH9Rj2ncphUe536O5f57J6u', 'bibliotecario', 'activo', 0),
-  (5, 'Sofía Araya Jiménez', '0000-9005', 'bibliotecario4@bibliolocal.test', '$2y$12$0e8esCuUjONGJgA4fL9c9.a2/pOT0LULcosH7nn5PuECWCxkvJagG', 'bibliotecario', 'activo', 0),
-  (6, 'Marcos Villalobos Ruiz', '0000-9006', 'bibliotecario5@bibliolocal.test', '$2y$12$q6/OvWUgPHYG4qTGnKrS4OA8os3t1xhoSToha/kTz4y/ADuyCCls.', 'bibliotecario', 'activo', 0);
+  (1, 'Laura Méndez Vargas', '0000-9001', 'admin@bibliolocal.test', '$2y$12$0YFUB4EmwkQiHeYmpwIZOeUSWyz1nLiZ3xJlqUDoqRfLPQvytJr1K', 'administrador', 'activo', 0),
+  (2, 'Daniel Rojas Solís', '0000-9002', 'bibliotecario1@bibliolocal.test', '$2y$12$gjYR8RoGJbl0CSBcsGTAGu1essnE7br1H66XrPfaVJ9/433knCxPC', 'bibliotecario', 'activo', 0),
+  (3, 'Valeria Castro Mora', '0000-9003', 'bibliotecario2@bibliolocal.test', '$2y$12$ezNa8uFNk/Jln8JWpgcmneD2K5YnpN6XWl/6cjRshjhjgypyGT51W', 'bibliotecario', 'activo', 0),
+  (4, 'Andrés Quesada León', '0000-9004', 'bibliotecario3@bibliolocal.test', '$2y$12$Z/1F4n5vNypqi4wwM9gJr.D0wCDXXItFBdHNiUXzjKMUtVRIzIuf.', 'bibliotecario', 'activo', 0),
+  (5, 'Sofía Araya Jiménez', '0000-9005', 'bibliotecario4@bibliolocal.test', '$2y$12$t7H0cjcgq2hQPLnyvxL/euRl6MkNFKEApsfxDf7DW7IEKgoafIdpC', 'bibliotecario', 'activo', 0),
+  (6, 'Marcos Villalobos Ruiz', '0000-9006', 'bibliotecario5@bibliolocal.test', '$2y$12$Rl0wpB9HexIdUsFg632jYeZOKqNC4IFQ6/1vtcEW2PLywXS56obRa', 'bibliotecario', 'activo', 0);
 
 INSERT INTO usuarios (id_usuario, nombre, telefono, correo, activo) VALUES
   (1, 'María Solís Herrera', '0000-0001', 'lector01@bibliolocal.test', 1),

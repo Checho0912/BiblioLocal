@@ -53,7 +53,6 @@
                                         data-telefono="<?php echo htmlspecialchars($persona['telefono']); ?>">Editar</button>
                                     <?php if ($persona['estado'] === 'activo'): ?>
                                         <form method="POST" action="acciones.php" class="d-inline">
-                    <?php echo campoCsrf(); ?>
                                             <input type="hidden" name="modulo" value="personal">
                                             <input type="hidden" name="accion" value="suspender">
                                             <input type="hidden" name="id" value="<?php echo $persona['id_personal']; ?>">
@@ -61,7 +60,6 @@
                                         </form>
                                     <?php elseif ($persona['estado'] === 'suspendido'): ?>
                                         <form method="POST" action="acciones.php" class="d-inline">
-                    <?php echo campoCsrf(); ?>
                                             <input type="hidden" name="modulo" value="personal">
                                             <input type="hidden" name="accion" value="activar">
                                             <input type="hidden" name="id" value="<?php echo $persona['id_personal']; ?>">
@@ -70,7 +68,6 @@
                                     <?php endif; ?>
                                     <?php if ($persona['estado'] !== 'eliminado'): ?>
                                         <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Eliminar esta cuenta?')">
-                    <?php echo campoCsrf(); ?>
                                             <input type="hidden" name="modulo" value="personal">
                                             <input type="hidden" name="accion" value="eliminar">
                                             <input type="hidden" name="id" value="<?php echo $persona['id_personal']; ?>">
@@ -92,7 +89,6 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="acciones.php" id="formPersonal">
-                    <?php echo campoCsrf(); ?>
                 <div class="modal-header">
                     <h5 class="modal-title" id="tituloModalPersonal">Agregar bibliotecario</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>

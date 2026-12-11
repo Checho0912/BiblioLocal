@@ -1,6 +1,4 @@
-# Configuración local de la base de datos
-# La conexión local de ejemplo forma parte del proyecto.
-config/database.local.php
+# La configuración incluida corresponde al entorno local de XAMPP.
 
 # Archivos temporales
 *.log

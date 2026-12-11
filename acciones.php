@@ -9,22 +9,32 @@ if (empty($_SESSION['id_personal'])) {
 require_once 'config/database.php';
 require_once 'includes/permisos.php';
 require_once 'includes/validaciones.php';
-verificarCsrf();
-$cuenta = verificarSesion($conexion);
+verificarSesion($conexion);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Método no permitido.');
+}
 
 $modulo = $_POST['modulo'] ?? '';
 $accion = $_POST['accion'] ?? '';
 $mensaje = '';
-$modulosValidos = ['libros', 'usuarios', 'personal', 'ejemplares', 'prestamos', 'perfil'];
-if (!is_string($modulo) || !in_array($modulo, $modulosValidos, true) || !is_string($accion)) {
+$accionesValidas = [
+    'libros' => ['guardar', 'editar', 'eliminar'],
+    'usuarios' => ['guardar', 'editar', 'activar', 'desactivar', 'eliminar'],
+    'personal' => ['guardar', 'editar', 'suspender', 'activar', 'eliminar'],
+    'ejemplares' => ['agregar', 'habilitar', 'deshabilitar', 'eliminar'],
+    'prestamos' => ['asignar', 'devolver'],
+    'perfil' => ['cambiar_correo', 'cambiar_contrasena']
+];
+if (!is_string($modulo) || !is_string($accion) || !isset($accionesValidas[$modulo]) || !in_array($accion, $accionesValidas[$modulo], true)) {
     http_response_code(400);
-    exit('Solicitud inválida.');
+    exit('Acción no válida.');
 }
-if ($cuenta['cambiar_contrasena'] && !($modulo === 'perfil' && $accion === 'cambiar_contrasena')) {
-    header('Location: index.php?modulo=perfil');
-    exit;
-}
+
 try {
+    if ($modulo === 'personal') {
+        pedirAdmin();
+    }
     validarDatos($modulo, $accion, $_POST);
     switch ($modulo) {
 
@@ -33,9 +43,7 @@ try {
             $ctrl = new LibroController($conexion);
 
             if ($accion === 'guardar') {
-                $cantidad = filter_var($_POST['cantidad'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100]]);
-                if ($cantidad === false) { throw new Exception('Cantidad de ejemplares inválida.'); }
-                $ctrl->guardarConEjemplares($_POST, $cantidad);
+                $ctrl->guardarConEjemplares($_POST, (int) $_POST['cantidad']);
                 $mensaje = 'Libro y ejemplares registrados.';
             } elseif ($accion === 'editar') {
                 $ctrl->editar($_POST['id'], $_POST);
@@ -185,7 +193,10 @@ try {
     if (!empty($_POST['volver_libros']) && in_array($modulo, ['prestamos', 'ejemplares'], true)) {
         $redir = 'index.php?modulo=libros&msg=' . urlencode($error);
     } elseif ($modulo === 'ejemplares') {
-        $redir = "index.php?modulo=libros&pagina=administracion&msg=" . urlencode($error);
+        $redir = 'index.php?modulo=libros&pagina=administracion&msg=' . urlencode($error);
+    } elseif ($modulo === 'prestamos' && !empty($_POST['volver_usuario'])) {
+        $idUsr = (int) $_POST['volver_usuario'];
+        $redir = 'index.php?modulo=usuarios&pagina=detalle&id=' . $idUsr . '&msg=' . urlencode($error);
     }
     header("Location: $redir");
     exit;

@@ -87,7 +87,7 @@ class Libro {
         return $this->conexion->lastInsertId();
     }
 
-    // Se guardan el título y sus ejemplares en una sola operación.
+    // Guardar el título y todas sus copias en una sola operación.
     public function guardarConEjemplares($datos, $cantidad) {
         if ($cantidad < 1 || $cantidad > 100) {
             throw new Exception('La cantidad debe estar entre 1 y 100.');
@@ -101,13 +101,16 @@ class Libro {
             }
             $this->conexion->commit();
             return $id;
-        } catch (Throwable $error) {
+        } catch (Exception $error) {
             $this->conexion->rollBack();
             throw $error;
         }
     }
 
     public function editar($id, $datos) {
+        if (!$this->buscar($id)) {
+            throw new Exception('El registro no existe.');
+        }
         $sql = "UPDATE libros SET titulo = ?, autor = ?, editorial = ?,
                 genero = ?, idioma = ?, anio_publicacion = ?, descripcion = ?
                 WHERE id_libro = ?";

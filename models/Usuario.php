@@ -65,6 +65,9 @@ class Usuario {
     }
 
     public function editar($id, $datos) {
+        if (!$this->buscar($id)) {
+            throw new Exception('El registro no existe.');
+        }
         $sql = "UPDATE usuarios SET nombre = ?, telefono = ?, correo = ?
                 WHERE id_usuario = ?";
         $consulta = $this->conexion->prepare($sql);

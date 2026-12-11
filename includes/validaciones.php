@@ -1,18 +1,17 @@
 <?php
-// PHP también debe comprobar los datos que vienen del formulario.
-function textoValido($valor, $nombre, $maximo) {
-    if (!is_string($valor) || trim($valor) === '' || mb_strlen(trim($valor)) > $maximo) {
-        throw new Exception('Revisa el campo ' . $nombre . '.');
+// Validamos también en PHP porque no podemos depender solo del navegador.
+function textoValido($valor, $campo, $maximo) {
+    if (!is_string($valor) || trim($valor) === '' || !preg_match('//u', $valor) || iconv_strlen(trim($valor), 'UTF-8') > $maximo) {
+        throw new Exception('Revisa el campo ' . $campo . '.');
     }
-    return trim($valor);
 }
 
-function enteroValido($valor, $nombre, $minimo = 1, $maximo = PHP_INT_MAX) {
+function enteroValido($valor, $campo, $minimo = 1, $maximo = PHP_INT_MAX) {
     $numero = filter_var($valor, FILTER_VALIDATE_INT, [
         'options' => ['min_range' => $minimo, 'max_range' => $maximo]
     ]);
     if ($numero === false) {
-        throw new Exception('Revisa el campo ' . $nombre . '.');
+        throw new Exception('Revisa el campo ' . $campo . '.');
     }
     return $numero;
 }
@@ -57,7 +56,8 @@ function validarDatos($modulo, $accion, $datos) {
     }
     if (in_array($modulo, ['usuarios', 'personal'], true) && in_array($accion, ['guardar', 'editar'], true)) {
         textoValido($datos['nombre'] ?? null, 'nombre', 120);
-        $telefono = textoValido($datos['telefono'] ?? null, 'teléfono', 20);
+        $telefono = $datos['telefono'] ?? null;
+        textoValido($telefono, 'teléfono', 20);
         if (!preg_match('/^[0-9+\s-]+$/D', $telefono) || strlen(preg_replace('/\D/', '', $telefono)) < 8) {
             throw new Exception('El teléfono debe contener al menos ocho dígitos.');
         }

@@ -12,7 +12,7 @@
 
 <?php if (!empty($perfil['cambiar_contrasena'])): ?>
     <div class="alert alert-warning py-2 small">
-        <strong>Atención:</strong> Tu cuenta tiene una contraseña temporal asignada por el administrador. Debes actualizarla antes de utilizar los demás módulos.
+        <strong>Atención:</strong> Tu cuenta tiene una contraseña temporal asignada por el administrador. Te recomendamos actualizarla ahora.
     </div>
 <?php endif; ?>
 
@@ -43,7 +43,6 @@
             <div class="card-body">
                 <h2 class="h5 mb-3">Cambiar correo electrónico</h2>
                 <form method="POST" action="acciones.php">
-                    <?php echo campoCsrf(); ?>
                     <input type="hidden" name="modulo" value="perfil">
                     <input type="hidden" name="accion" value="cambiar_correo">
                     <div class="mb-3">
@@ -62,7 +61,6 @@
             <div class="card-body">
                 <h2 class="h5 mb-3">Cambiar contraseña</h2>
                 <form method="POST" action="acciones.php">
-                    <?php echo campoCsrf(); ?>
                     <input type="hidden" name="modulo" value="perfil">
                     <input type="hidden" name="accion" value="cambiar_contrasena">
                     <div class="mb-3">

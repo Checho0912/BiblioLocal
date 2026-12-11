@@ -3,7 +3,10 @@
         <h1 class="h3 mb-1">Préstamos</h1>
         <p class="text-secondary mb-0">Historial de asignaciones y devoluciones de libros.</p>
     </div>
-    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalPrestamo">Nuevo préstamo</button>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="index.php?modulo=libros" class="btn btn-outline-secondary">Volver a libros</a>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalPrestamo">Nuevo préstamo</button>
+    </div>
 </div>
 
 <?php if (!empty($_GET['msg'])): ?>
@@ -75,7 +78,6 @@
                             <td>
                                 <?php if ($prestamo['estado'] !== 'Devuelto'): ?>
                                     <form method="POST" action="acciones.php" class="d-inline">
-                    <?php echo campoCsrf(); ?>
                                         <input type="hidden" name="modulo" value="prestamos">
                                         <input type="hidden" name="accion" value="devolver">
                                         <input type="hidden" name="id" value="<?php echo $prestamo['id_prestamo']; ?>">
@@ -96,7 +98,6 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="acciones.php">
-                    <?php echo campoCsrf(); ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Nuevo préstamo</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>

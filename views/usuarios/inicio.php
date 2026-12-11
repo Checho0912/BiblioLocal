@@ -94,7 +94,6 @@
                                         data-correo="<?php echo htmlspecialchars($usuario['correo'] ?? ''); ?>">Editar</button>
                                     <?php if ($usuario['activo']): ?>
                                         <form method="POST" action="acciones.php" class="d-inline">
-                    <?php echo campoCsrf(); ?>
                                             <input type="hidden" name="modulo" value="usuarios">
                                             <input type="hidden" name="accion" value="desactivar">
                                             <input type="hidden" name="id" value="<?php echo $usuario['id_usuario']; ?>">
@@ -102,7 +101,6 @@
                                         </form>
                                     <?php else: ?>
                                         <form method="POST" action="acciones.php" class="d-inline">
-                    <?php echo campoCsrf(); ?>
                                             <input type="hidden" name="modulo" value="usuarios">
                                             <input type="hidden" name="accion" value="activar">
                                             <input type="hidden" name="id" value="<?php echo $usuario['id_usuario']; ?>">
@@ -110,7 +108,6 @@
                                         </form>
                                     <?php endif; ?>
                                     <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Eliminar este usuario?')">
-                    <?php echo campoCsrf(); ?>
                                         <input type="hidden" name="modulo" value="usuarios">
                                         <input type="hidden" name="accion" value="eliminar">
                                         <input type="hidden" name="id" value="<?php echo $usuario['id_usuario']; ?>">
@@ -131,7 +128,6 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="acciones.php" id="formUsuario">
-                    <?php echo campoCsrf(); ?>
                 <div class="modal-header">
                     <h5 class="modal-title" id="tituloModalUsuario">Nuevo usuario</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
