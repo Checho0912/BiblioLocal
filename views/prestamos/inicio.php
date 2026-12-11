@@ -75,6 +75,7 @@
                             <td>
                                 <?php if ($prestamo['estado'] !== 'Devuelto'): ?>
                                     <form method="POST" action="acciones.php" class="d-inline">
+                    <?php echo campoCsrf(); ?>
                                         <input type="hidden" name="modulo" value="prestamos">
                                         <input type="hidden" name="accion" value="devolver">
                                         <input type="hidden" name="id" value="<?php echo $prestamo['id_prestamo']; ?>">
@@ -95,6 +96,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="acciones.php">
+                    <?php echo campoCsrf(); ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Nuevo préstamo</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -107,8 +109,6 @@
                         <select class="form-select" name="id_usuario" required>
                             <option value="">Seleccionar usuario</option>
                             <?php
-                            require_once 'config/database.php';
-                            $usuariosLista = $conexion->query("SELECT id_usuario, nombre FROM usuarios WHERE activo = 1 ORDER BY nombre")->fetchAll(PDO::FETCH_ASSOC);
                             foreach ($usuariosLista as $u): ?>
                                 <option value="<?php echo $u['id_usuario']; ?>"><?php echo htmlspecialchars($u['nombre']); ?></option>
                             <?php endforeach; ?>
@@ -119,19 +119,6 @@
                         <select class="form-select" name="id_ejemplar" required>
                             <option value="">Seleccionar ejemplar</option>
                             <?php
-                            $ejemplaresLista = $conexion->query(
-                                "SELECT e.id_ejemplar, l.titulo,
-                                 CONCAT('LIB-', LPAD(e.id_ejemplar, 6, '0')) AS codigo
-                                 FROM ejemplares e
-                                 JOIN libros l ON l.id_libro = e.id_libro
-                                 WHERE e.habilitado = 1
-                                 AND NOT EXISTS (
-                                     SELECT 1 FROM prestamos p
-                                     WHERE p.id_ejemplar = e.id_ejemplar
-                                     AND p.fecha_devolucion IS NULL
-                                 )
-                                 ORDER BY l.titulo, e.id_ejemplar"
-                            )->fetchAll(PDO::FETCH_ASSOC);
                             foreach ($ejemplaresLista as $ej): ?>
                                 <option value="<?php echo $ej['id_ejemplar']; ?>"><?php echo htmlspecialchars($ej['codigo'] . ' — ' . $ej['titulo']); ?></option>
                             <?php endforeach; ?>

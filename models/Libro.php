@@ -87,6 +87,26 @@ class Libro {
         return $this->conexion->lastInsertId();
     }
 
+    // Se guardan el título y sus ejemplares en una sola operación.
+    public function guardarConEjemplares($datos, $cantidad) {
+        if ($cantidad < 1 || $cantidad > 100) {
+            throw new Exception('La cantidad debe estar entre 1 y 100.');
+        }
+        $this->conexion->beginTransaction();
+        try {
+            $id = $this->guardar($datos);
+            $consulta = $this->conexion->prepare("INSERT INTO ejemplares (id_libro) VALUES (?)");
+            for ($i = 0; $i < $cantidad; $i++) {
+                $consulta->execute([$id]);
+            }
+            $this->conexion->commit();
+            return $id;
+        } catch (Throwable $error) {
+            $this->conexion->rollBack();
+            throw $error;
+        }
+    }
+
     public function editar($id, $datos) {
         $sql = "UPDATE libros SET titulo = ?, autor = ?, editorial = ?,
                 genero = ?, idioma = ?, anio_publicacion = ?, descripcion = ?

@@ -8,12 +8,24 @@ if (empty($_SESSION['id_personal'])) {
 
 require_once 'config/database.php';
 require_once 'includes/permisos.php';
+require_once 'includes/validaciones.php';
+verificarCsrf();
+$cuenta = verificarSesion($conexion);
 
 $modulo = $_POST['modulo'] ?? '';
 $accion = $_POST['accion'] ?? '';
 $mensaje = '';
-
+$modulosValidos = ['libros', 'usuarios', 'personal', 'ejemplares', 'prestamos', 'perfil'];
+if (!is_string($modulo) || !in_array($modulo, $modulosValidos, true) || !is_string($accion)) {
+    http_response_code(400);
+    exit('Solicitud inválida.');
+}
+if ($cuenta['cambiar_contrasena'] && !($modulo === 'perfil' && $accion === 'cambiar_contrasena')) {
+    header('Location: index.php?modulo=perfil');
+    exit;
+}
 try {
+    validarDatos($modulo, $accion, $_POST);
     switch ($modulo) {
 
         case 'libros':
@@ -21,8 +33,10 @@ try {
             $ctrl = new LibroController($conexion);
 
             if ($accion === 'guardar') {
-                $ctrl->guardar($_POST);
-                $mensaje = 'Libro registrado.';
+                $cantidad = filter_var($_POST['cantidad'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100]]);
+                if ($cantidad === false) { throw new Exception('Cantidad de ejemplares inválida.'); }
+                $ctrl->guardarConEjemplares($_POST, $cantidad);
+                $mensaje = 'Libro y ejemplares registrados.';
             } elseif ($accion === 'editar') {
                 $ctrl->editar($_POST['id'], $_POST);
                 $mensaje = 'Libro actualizado.';
@@ -47,8 +61,7 @@ try {
                 $ctrl->editar($_POST['id'], $_POST);
                 $mensaje = 'Usuario actualizado.';
             } elseif ($accion === 'activar') {
-                $ctrl->activar($_POST['id']);
-                $mensaje = 'Usuario activado.';
+                $mensaje = $ctrl->activar($_POST['id']) ? 'Usuario activado.' : 'El usuario no existe o ya estaba activo.';
             } elseif ($accion === 'desactivar') {
                 if (!$ctrl->desactivar($_POST['id'])) {
                     $mensaje = 'No se puede desactivar: tiene préstamos pendientes.';
@@ -73,17 +86,13 @@ try {
                 $ctrl->guardar($_POST);
                 $mensaje = 'Bibliotecario creado.';
             } elseif ($accion === 'editar') {
-                $ctrl->editarDatos($_POST['id'], $_POST['nombre'], $_POST['telefono']);
-                $mensaje = 'Datos actualizados.';
+                $mensaje = $ctrl->editarDatos($_POST['id'], $_POST['nombre'], $_POST['telefono']) ? 'Datos actualizados.' : 'No hubo cambios o la cuenta no se puede editar.';
             } elseif ($accion === 'suspender') {
-                $ctrl->suspender($_POST['id']);
-                $mensaje = 'Cuenta suspendida.';
+                $mensaje = $ctrl->suspender($_POST['id']) ? 'Cuenta suspendida.' : 'La cuenta no se pudo suspender.';
             } elseif ($accion === 'activar') {
-                $ctrl->activar($_POST['id']);
-                $mensaje = 'Cuenta activada.';
+                $mensaje = $ctrl->activar($_POST['id']) ? 'Cuenta activada.' : 'La cuenta no se pudo activar.';
             } elseif ($accion === 'eliminar') {
-                $ctrl->eliminar($_POST['id']);
-                $mensaje = 'Cuenta marcada como eliminada.';
+                $mensaje = $ctrl->eliminar($_POST['id']) ? 'Cuenta marcada como eliminada.' : 'La cuenta no se pudo eliminar.';
             }
             header("Location: index.php?modulo=personal&msg=" . urlencode($mensaje));
             exit;
@@ -96,8 +105,7 @@ try {
                 $ctrl->agregar($_POST['id_libro'], $_POST['cantidad']);
                 $mensaje = 'Ejemplares agregados.';
             } elseif ($accion === 'habilitar') {
-                $ctrl->habilitar($_POST['id']);
-                $mensaje = 'Ejemplar habilitado.';
+                $mensaje = $ctrl->habilitar($_POST['id']) ? 'Ejemplar habilitado.' : 'El ejemplar no existe o ya estaba habilitado.';
             } elseif ($accion === 'deshabilitar') {
                 if (!$ctrl->deshabilitar($_POST['id'])) {
                     $mensaje = 'No se puede deshabilitar: está prestado.';
@@ -111,7 +119,8 @@ try {
                     $mensaje = 'Ejemplar eliminado.';
                 }
             }
-            header("Location: index.php?modulo=libros&pagina=administracion&msg=" . urlencode($mensaje));
+            $pagina = !empty($_POST['volver_libros']) ? 'inicio' : 'administracion';
+            header("Location: index.php?modulo=libros&pagina=$pagina&msg=" . urlencode($mensaje));
             exit;
 
         case 'prestamos':
@@ -122,8 +131,11 @@ try {
                 $ctrl->asignar($_POST['id_usuario'], $_POST['id_ejemplar']);
                 $mensaje = 'Préstamo registrado.';
             } elseif ($accion === 'devolver') {
-                $ctrl->devolver($_POST['id']);
-                $mensaje = 'Devolución registrada.';
+                $mensaje = $ctrl->devolver($_POST['id']) ? 'Devolución registrada.' : 'El préstamo no existe o ya fue devuelto.';
+            }
+            if (!empty($_POST['volver_libros'])) {
+                header('Location: index.php?modulo=libros&msg=' . urlencode($mensaje));
+                exit;
             }
             if (!empty($_POST['volver_usuario'])) {
                 $idUsr = (int) $_POST['volver_usuario'];
@@ -138,7 +150,7 @@ try {
             $ctrl = new PersonalController($conexion);
 
             if ($accion === 'cambiar_correo') {
-                $correo = trim($_POST['correo'] ?? '');
+                $correo = correoValido($_POST['correo'] ?? '');
                 if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
                     $mensaje = 'El correo electrónico no tiene un formato válido.';
                 } else {
@@ -150,6 +162,10 @@ try {
                 $nueva = $_POST['contrasena_nueva'] ?? '';
                 $confirmar = $_POST['contrasena_confirmar'] ?? '';
 
+                validarContrasena($nueva);
+                if (!is_string($actual) || !is_string($confirmar)) {
+                    throw new Exception('Datos de contraseña inválidos.');
+                }
                 if (strlen($nueva) < 6) {
                     $mensaje = 'La nueva contraseña debe tener al menos 6 caracteres.';
                 } elseif ($nueva !== $confirmar) {
@@ -164,9 +180,12 @@ try {
             exit;
     }
 } catch (Exception $e) {
-    $redir = "index.php?modulo=$modulo&msg=" . urlencode($e->getMessage());
-    if ($modulo === 'ejemplares') {
-        $redir = "index.php?modulo=libros&pagina=administracion&msg=" . urlencode($e->getMessage());
+    $error = $e instanceof PDOException ? 'No se pudo completar la operación. Revisa los datos.' : $e->getMessage();
+    $redir = "index.php?modulo=$modulo&msg=" . urlencode($error);
+    if (!empty($_POST['volver_libros']) && in_array($modulo, ['prestamos', 'ejemplares'], true)) {
+        $redir = 'index.php?modulo=libros&msg=' . urlencode($error);
+    } elseif ($modulo === 'ejemplares') {
+        $redir = "index.php?modulo=libros&pagina=administracion&msg=" . urlencode($error);
     }
     header("Location: $redir");
     exit;

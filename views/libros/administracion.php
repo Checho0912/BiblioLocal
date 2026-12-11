@@ -56,6 +56,7 @@
                                 <?php else: ?>
                                     <?php if ($ejemplar['habilitado']): ?>
                                         <form method="POST" action="acciones.php" class="d-inline">
+                    <?php echo campoCsrf(); ?>
                                             <input type="hidden" name="modulo" value="ejemplares">
                                             <input type="hidden" name="accion" value="deshabilitar">
                                             <input type="hidden" name="id" value="<?php echo $ejemplar['id_ejemplar']; ?>">
@@ -63,6 +64,7 @@
                                         </form>
                                     <?php else: ?>
                                         <form method="POST" action="acciones.php" class="d-inline">
+                    <?php echo campoCsrf(); ?>
                                             <input type="hidden" name="modulo" value="ejemplares">
                                             <input type="hidden" name="accion" value="habilitar">
                                             <input type="hidden" name="id" value="<?php echo $ejemplar['id_ejemplar']; ?>">
@@ -70,6 +72,7 @@
                                         </form>
                                     <?php endif; ?>
                                     <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Eliminar este ejemplar?')">
+                    <?php echo campoCsrf(); ?>
                                         <input type="hidden" name="modulo" value="ejemplares">
                                         <input type="hidden" name="accion" value="eliminar">
                                         <input type="hidden" name="id" value="<?php echo $ejemplar['id_ejemplar']; ?>">
@@ -90,6 +93,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="acciones.php">
+                    <?php echo campoCsrf(); ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Añadir ejemplares</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -102,8 +106,6 @@
                         <select class="form-select" name="id_libro" required>
                             <option value="">Seleccionar libro</option>
                             <?php
-                            require_once 'config/database.php';
-                            $librosLista = $conexion->query("SELECT id_libro, titulo FROM libros ORDER BY titulo")->fetchAll(PDO::FETCH_ASSOC);
                             foreach ($librosLista as $lib): ?>
                                 <option value="<?php echo $lib['id_libro']; ?>"><?php echo htmlspecialchars($lib['titulo']); ?></option>
                             <?php endforeach; ?>

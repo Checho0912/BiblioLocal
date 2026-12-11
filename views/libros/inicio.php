@@ -3,7 +3,7 @@
         <h1 class="h3 mb-1">Libros</h1>
         <p class="text-secondary mb-0">Listado general de los libros de la biblioteca.</p>
     </div>
-    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalLibro">Añadir libro</button>
+    <div class="d-flex gap-2 flex-wrap"><a class="btn btn-outline-secondary" href="index.php?modulo=prestamos">Ver préstamos</a><button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalLibro">Añadir libro</button></div>
 </div>
 
 <?php if (!empty($_GET['msg'])): ?>
@@ -127,6 +127,7 @@
                                         data-anio="<?php echo htmlspecialchars($libro['anio_publicacion'] ?? ''); ?>"
                                         data-descripcion="<?php echo htmlspecialchars($libro['descripcion'] ?? ''); ?>">Editar</button>
                                     <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Eliminar este libro?')">
+                    <?php echo campoCsrf(); ?>
                                         <input type="hidden" name="modulo" value="libros">
                                         <input type="hidden" name="accion" value="eliminar">
                                         <input type="hidden" name="id" value="<?php echo $libro['id_libro']; ?>">
@@ -149,7 +150,17 @@
                                                     <?php if (!$copia['habilitado']): ?>
                                                         <span class="badge text-bg-secondary py-2"><?php echo htmlspecialchars($copia['codigo']); ?> · Deshabilitado</span>
                                                     <?php elseif ($copia['prestado']): ?>
-                                                        <span class="badge text-bg-warning py-2"><?php echo htmlspecialchars($copia['codigo']); ?> · Prestado</span>
+                                                        <div class="d-inline-flex align-items-center border rounded bg-warning-subtle px-2 py-1 gap-2">
+                                                            <span class="badge text-bg-warning"><?php echo htmlspecialchars($copia['codigo']); ?> · Prestado</span>
+                                                            <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Registrar devolución?')">
+                    <?php echo campoCsrf(); ?>
+                                                                <input type="hidden" name="modulo" value="prestamos">
+                                                                <input type="hidden" name="accion" value="devolver">
+                                                                <input type="hidden" name="id" value="<?php echo (int) $copia['id_prestamo']; ?>">
+                                                                <input type="hidden" name="volver_libros" value="1">
+                                                                <button class="btn btn-sm btn-outline-success">Devolver</button>
+                                                            </form>
+                                                        </div>
                                                     <?php else: ?>
                                                         <div class="d-inline-flex align-items-center border rounded bg-white px-2 py-1 gap-2">
                                                             <span class="badge text-bg-success"><?php echo htmlspecialchars($copia['codigo']); ?> · Disponible</span>
@@ -159,6 +170,14 @@
                                                                     data-etiqueta="<?php echo htmlspecialchars($copia['codigo'] . ' — ' . $libro['titulo']); ?>">
                                                                 Prestar
                                                             </button>
+                                                            <form method="POST" action="acciones.php" class="d-inline" onsubmit="return confirm('¿Deshabilitar este ejemplar?')">
+                    <?php echo campoCsrf(); ?>
+                                                                <input type="hidden" name="modulo" value="ejemplares">
+                                                                <input type="hidden" name="accion" value="deshabilitar">
+                                                                <input type="hidden" name="id" value="<?php echo (int) $copia['id_ejemplar']; ?>">
+                                                                <input type="hidden" name="volver_libros" value="1">
+                                                                <button class="btn btn-sm btn-outline-warning">Deshabilitar</button>
+                                                            </form>
                                                         </div>
                                                     <?php endif; ?>
                                                 <?php endforeach; ?>
@@ -180,6 +199,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="acciones.php" id="formLibro">
+                    <?php echo campoCsrf(); ?>
                 <div class="modal-header">
                     <h5 class="modal-title" id="tituloModalLibro">Añadir libro</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -188,6 +208,10 @@
                     <input type="hidden" name="modulo" value="libros">
                     <input type="hidden" name="accion" value="guardar" id="accionLibro">
                     <input type="hidden" name="id" id="idLibro">
+                    <div class="mb-3" id="campoCantidadLibro">
+                        <label class="form-label" for="cantidadLibro">Cantidad de ejemplares</label>
+                        <input class="form-control" type="number" name="cantidad" id="cantidadLibro" min="1" max="100" value="1" required>
+                    </div>
                     <div class="mb-3">
                         <label class="form-label">Título</label>
                         <input class="form-control" name="titulo" id="tituloLibro" required>
@@ -232,6 +256,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="acciones.php">
+                    <?php echo campoCsrf(); ?>
                 <div class="modal-header">
                     <h5 class="modal-title">Asignar ejemplar</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -240,6 +265,7 @@
                     <input type="hidden" name="modulo" value="prestamos">
                     <input type="hidden" name="accion" value="asignar">
                     <input type="hidden" name="id_ejemplar" id="idEjemplarRapido">
+                    <input type="hidden" name="volver_libros" value="1">
                     <div class="mb-3">
                         <label class="form-label">Ejemplar seleccionado</label>
                         <input class="form-control" id="etiquetaEjemplarRapido" disabled>
@@ -249,7 +275,6 @@
                         <select class="form-select" name="id_usuario" required>
                             <option value="">Seleccionar usuario</option>
                             <?php
-                            $usuariosActivos = $conexion->query("SELECT id_usuario, nombre FROM usuarios WHERE activo = 1 ORDER BY nombre")->fetchAll(PDO::FETCH_ASSOC);
                             foreach ($usuariosActivos as $ua): ?>
                                 <option value="<?php echo (int) $ua['id_usuario']; ?>"><?php echo htmlspecialchars($ua['nombre']); ?></option>
                             <?php endforeach; ?>
@@ -270,6 +295,8 @@ document.querySelectorAll('.btn-editar-libro').forEach(btn => {
     btn.addEventListener('click', () => {
         document.getElementById('tituloModalLibro').textContent = 'Editar libro';
         document.getElementById('accionLibro').value = 'editar';
+        document.getElementById('campoCantidadLibro').hidden = true;
+        document.getElementById('cantidadLibro').disabled = true;
         document.getElementById('idLibro').value = btn.dataset.id;
         document.getElementById('tituloLibro').value = btn.dataset.titulo;
         document.getElementById('autorLibro').value = btn.dataset.autor;
@@ -284,6 +311,8 @@ document.querySelectorAll('.btn-editar-libro').forEach(btn => {
 document.getElementById('modalLibro').addEventListener('hidden.bs.modal', () => {
     document.getElementById('tituloModalLibro').textContent = 'Añadir libro';
     document.getElementById('accionLibro').value = 'guardar';
+    document.getElementById('campoCantidadLibro').hidden = false;
+    document.getElementById('cantidadLibro').disabled = false;
     document.getElementById('formLibro').reset();
 });
 document.querySelectorAll('.btn-prestar-rapido').forEach(btn => {

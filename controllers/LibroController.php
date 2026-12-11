@@ -30,6 +30,11 @@ class LibroController {
         return $this->modelo->guardar($datos);
     }
 
+    public function guardarConEjemplares($datos, $cantidad) {
+        pedirSesion();
+        return $this->modelo->guardarConEjemplares($datos, $cantidad);
+    }
+
     public function editar($id, $datos) {
         pedirSesion();
         return $this->modelo->editar($id, $datos);

@@ -1,10 +1,13 @@
 <?php
 session_start();
+require_once 'includes/permisos.php';
 
 $modulo = $_GET['modulo'] ?? 'libros';
 $pagina = $_GET['pagina'] ?? 'inicio';
 
 if ($modulo === 'logout') {
+    verificarCsrf();
+    $_SESSION = [];
     session_destroy();
     header('Location: index.php?modulo=login');
     exit;
@@ -12,6 +15,7 @@ if ($modulo === 'logout') {
 
 if ($modulo === 'login') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificarCsrf();
         require_once 'config/database.php';
         $correo = trim($_POST['correo'] ?? '');
         $contrasena = $_POST['contrasena'] ?? '';
@@ -27,6 +31,8 @@ if ($modulo === 'login') {
             if ($cuenta['estado'] !== 'activo') {
                 $error_login = 'Tu cuenta está suspendida o eliminada.';
             } else {
+                session_regenerate_id(true);
+                unset($_SESSION['csrf']);
                 $_SESSION['id_personal'] = (int) $cuenta['id_personal'];
                 $_SESSION['rol'] = $cuenta['rol'];
                 $_SESSION['nombre'] = $cuenta['nombre'];
@@ -69,6 +75,12 @@ if (empty($_SESSION['id_personal'])) {
     exit;
 }
 
+require_once 'config/database.php';
+$cuenta = verificarSesion($conexion);
+if ($cuenta['cambiar_contrasena'] && $modulo !== 'perfil') {
+    header('Location: index.php?modulo=perfil');
+    exit;
+}
 $rol = $_SESSION['rol'];
 $nombre = $_SESSION['nombre'];
 
@@ -80,6 +92,8 @@ switch ($modulo) {
 
             $controlador = new EjemplarController($conexion);
             $ejemplares = $controlador->listar();
+            require_once 'controllers/LibroController.php';
+            $librosLista = (new LibroController($conexion))->listar();
             $vista = 'views/libros/administracion.php';
         } else {
             require_once 'config/database.php';
@@ -99,9 +113,11 @@ switch ($modulo) {
             $idiomas = $controlador->obtenerIdiomas();
 
             $ejemplaresPorLibro = [];
-            foreach ($libros as $lib) {
-                $ejemplaresPorLibro[$lib['id_libro']] = $ejemplarControlador->listarPorLibro($lib['id_libro']);
+            foreach ($ejemplarControlador->listar() as $copia) {
+                $ejemplaresPorLibro[$copia['id_libro']][] = $copia;
             }
+            require_once 'controllers/UsuarioController.php';
+            $usuariosActivos = (new UsuarioController($conexion))->listar('', 'activos');
 
             $pagina = 'inicio';
             $vista = 'views/libros/inicio.php';
@@ -141,6 +157,12 @@ switch ($modulo) {
         $estado = trim($_GET['estado'] ?? '');
         $controlador = new PrestamoController($conexion);
         $prestamos = $controlador->listar($busqueda, $estado);
+        require_once 'controllers/UsuarioController.php';
+        require_once 'controllers/EjemplarController.php';
+        $usuariosLista = (new UsuarioController($conexion))->listar('', 'activos');
+        $ejemplaresLista = array_filter((new EjemplarController($conexion))->listar(), function ($e) {
+            return $e['habilitado'] && !$e['prestado'];
+        });
         $vista = 'views/prestamos/inicio.php';
         break;
 
