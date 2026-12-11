@@ -21,8 +21,10 @@ try {
             $ctrl = new LibroController($conexion);
 
             if ($accion === 'guardar') {
-                $ctrl->guardar($_POST);
-                $mensaje = 'Libro registrado.';
+                $cantidad = filter_var($_POST['cantidad'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100]]);
+                if ($cantidad === false) { throw new Exception('Cantidad de ejemplares inválida.'); }
+                $ctrl->guardarConEjemplares($_POST, $cantidad);
+                $mensaje = 'Libro y ejemplares registrados.';
             } elseif ($accion === 'editar') {
                 $ctrl->editar($_POST['id'], $_POST);
                 $mensaje = 'Libro actualizado.';
@@ -111,7 +113,8 @@ try {
                     $mensaje = 'Ejemplar eliminado.';
                 }
             }
-            header("Location: index.php?modulo=libros&pagina=administracion&msg=" . urlencode($mensaje));
+            $pagina = !empty($_POST['volver_libros']) ? 'inicio' : 'administracion';
+            header("Location: index.php?modulo=libros&pagina=$pagina&msg=" . urlencode($mensaje));
             exit;
 
         case 'prestamos':
@@ -122,8 +125,11 @@ try {
                 $ctrl->asignar($_POST['id_usuario'], $_POST['id_ejemplar']);
                 $mensaje = 'Préstamo registrado.';
             } elseif ($accion === 'devolver') {
-                $ctrl->devolver($_POST['id']);
-                $mensaje = 'Devolución registrada.';
+                $mensaje = $ctrl->devolver($_POST['id']) ? 'Devolución registrada.' : 'El préstamo no existe o ya fue devuelto.';
+            }
+            if (!empty($_POST['volver_libros'])) {
+                header('Location: index.php?modulo=libros&msg=' . urlencode($mensaje));
+                exit;
             }
             if (!empty($_POST['volver_usuario'])) {
                 $idUsr = (int) $_POST['volver_usuario'];
@@ -165,7 +171,9 @@ try {
     }
 } catch (Exception $e) {
     $redir = "index.php?modulo=$modulo&msg=" . urlencode($e->getMessage());
-    if ($modulo === 'ejemplares') {
+    if (!empty($_POST['volver_libros']) && in_array($modulo, ['prestamos', 'ejemplares'], true)) {
+        $redir = 'index.php?modulo=libros&msg=' . urlencode($e->getMessage());
+    } elseif ($modulo === 'ejemplares') {
         $redir = "index.php?modulo=libros&pagina=administracion&msg=" . urlencode($e->getMessage());
     }
     header("Location: $redir");

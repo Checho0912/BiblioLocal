@@ -80,6 +80,8 @@ switch ($modulo) {
 
             $controlador = new EjemplarController($conexion);
             $ejemplares = $controlador->listar();
+            require_once 'controllers/LibroController.php';
+            $librosLista = (new LibroController($conexion))->listar();
             $vista = 'views/libros/administracion.php';
         } else {
             require_once 'config/database.php';
@@ -99,9 +101,11 @@ switch ($modulo) {
             $idiomas = $controlador->obtenerIdiomas();
 
             $ejemplaresPorLibro = [];
-            foreach ($libros as $lib) {
-                $ejemplaresPorLibro[$lib['id_libro']] = $ejemplarControlador->listarPorLibro($lib['id_libro']);
+            foreach ($ejemplarControlador->listar() as $copia) {
+                $ejemplaresPorLibro[$copia['id_libro']][] = $copia;
             }
+            require_once 'controllers/UsuarioController.php';
+            $usuariosActivos = (new UsuarioController($conexion))->listar('', 'activos');
 
             $pagina = 'inicio';
             $vista = 'views/libros/inicio.php';
@@ -141,6 +145,12 @@ switch ($modulo) {
         $estado = trim($_GET['estado'] ?? '');
         $controlador = new PrestamoController($conexion);
         $prestamos = $controlador->listar($busqueda, $estado);
+        require_once 'controllers/UsuarioController.php';
+        require_once 'controllers/EjemplarController.php';
+        $usuariosLista = (new UsuarioController($conexion))->listar('', 'activos');
+        $ejemplaresLista = array_filter((new EjemplarController($conexion))->listar(), function ($e) {
+            return $e['habilitado'] && !$e['prestado'];
+        });
         $vista = 'views/prestamos/inicio.php';
         break;
 

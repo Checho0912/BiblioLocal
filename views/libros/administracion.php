@@ -102,8 +102,6 @@
                         <select class="form-select" name="id_libro" required>
                             <option value="">Seleccionar libro</option>
                             <?php
-                            require_once 'config/database.php';
-                            $librosLista = $conexion->query("SELECT id_libro, titulo FROM libros ORDER BY titulo")->fetchAll(PDO::FETCH_ASSOC);
                             foreach ($librosLista as $lib): ?>
                                 <option value="<?php echo $lib['id_libro']; ?>"><?php echo htmlspecialchars($lib['titulo']); ?></option>
                             <?php endforeach; ?>

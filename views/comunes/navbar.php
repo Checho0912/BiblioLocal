@@ -19,10 +19,6 @@
                        href="index.php?modulo=usuarios">Usuarios</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?php echo $modulo === 'prestamos' ? 'active' : ''; ?>"
-                       href="index.php?modulo=prestamos">Préstamos</a>
-                </li>
-                <li class="nav-item">
                     <a class="nav-link <?php echo $modulo === 'perfil' ? 'active' : ''; ?>"
                        href="index.php?modulo=perfil">Mi perfil</a>
                 </li>
